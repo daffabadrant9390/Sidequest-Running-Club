@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import type { Run } from "@/features/weekly-runs/api/run-schemas";
@@ -123,5 +123,26 @@ describe("WeeklyRunScreen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "We could not load this week's run.",
     );
+  });
+});
+
+describe("WeeklyRunScreen with a run from the server", () => {
+  it("keeps showing the run when a later refresh fails", async () => {
+    getNextRunMock.mockRejectedValue(new ApiError(500, "BROKEN", "Broken."));
+    renderScreen(buildRun({ title: "Sunday Long Run" }));
+
+    await waitFor(() => expect(getNextRunMock).toHaveBeenCalled());
+
+    expect(screen.getByRole("heading", { level: 1, name: "Sunday Long Run" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows the newer run once the refresh answers", async () => {
+    getNextRunMock.mockResolvedValue(buildRun({ title: "Fresh Title" }));
+    renderScreen(buildRun({ title: "Sunday Long Run" }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Fresh Title" }),
+    ).toBeInTheDocument();
   });
 });

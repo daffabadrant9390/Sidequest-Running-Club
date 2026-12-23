@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Where the Express backend runs. In production this is the address of the backend Vercel project.
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:4000";
+const BACKEND_URL = (process.env.BACKEND_URL?.trim() || "http://localhost:4000").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   experimental: {
