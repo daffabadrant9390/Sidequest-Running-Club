@@ -7,15 +7,29 @@ const METHODS_THAT_DO_NOT_CHANGE_DATA = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export type PublicContentRevalidator = () => Promise<void>;
 
+// Only what this file reads from the answer. Spelling it out keeps the build independent of
+// which `Response` type the compiler picks for the global fetch.
+interface FrontendAnswer {
+  ok: boolean;
+  status: number;
+}
+export type SendRequestToFrontend = (
+  url: string,
+  options: { method: 'POST'; headers: Record<string, string>; signal: AbortSignal },
+) => Promise<FrontendAnswer>;
+
 interface RevalidatorOptions {
   /** Address of the frontend, the same value as APP_URL. */
   frontendUrl: string;
   /** Shared secret that the frontend checks. When missing, nothing is sent. */
   secret: string | undefined;
   logger: Logger;
-  fetchImplementation?: typeof fetch;
+  fetchImplementation?: SendRequestToFrontend;
   timeoutInMilliseconds?: number;
 }
+
+const unknownGlobalFetch: unknown = fetch;
+const globalFetch = unknownGlobalFetch as SendRequestToFrontend;
 
 /**
  * Tells the frontend that the public content changed, so it drops its cached pages and the next
@@ -26,7 +40,7 @@ export function createPublicContentRevalidator({
   frontendUrl,
   secret,
   logger,
-  fetchImplementation = fetch,
+  fetchImplementation = globalFetch,
   timeoutInMilliseconds = 4000,
 }: RevalidatorOptions): PublicContentRevalidator {
   const revalidateUrl = new URL(REVALIDATE_PATH, frontendUrl).toString();
