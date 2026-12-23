@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express, type RequestHandler } from 'express';
-import { default as helmet } from 'helmet';
+import helmetPackage, { type HelmetOptions } from 'helmet';
 import type { Logger } from 'pino';
 
 import type { ApplicationEnvironment } from './configuration/environment.js';
@@ -43,6 +43,14 @@ import { createErrorHandler, handleRouteNotFound } from './middleware/handle-err
 import { requireAdminRole } from './middleware/require-admin-role.js';
 import { CSRF_HEADER_NAME, requireCsrfHeader } from './middleware/require-csrf-header.js';
 import { createRequireAuthenticatedUser } from './middleware/require-authenticated-user.js';
+
+type CreateSecurityHeadersHandler = (options?: HelmetOptions) => RequestHandler;
+
+// Depending on how the build tool reads the helmet package, the import is either the function
+// itself or an object that holds it under `default`. This accepts both, so the build does not
+// depend on that choice.
+const createSecurityHeadersHandler = ((helmetPackage as unknown as { default?: unknown }).default ??
+  helmetPackage) as unknown as CreateSecurityHeadersHandler;
 
 export interface ApplicationDependencies {
   environment: Pick<ApplicationEnvironment, 'NODE_ENV' | 'APP_URL' | 'SESSION_COOKIE_DOMAIN'>;
@@ -92,7 +100,7 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
 
   // The API sits behind Vercel's proxy, so use the forwarded client address.
   application.set('trust proxy', 1);
-  application.use(helmet());
+  application.use(createSecurityHeadersHandler());
   application.use(
     cors({
       // Only our own frontend may call the API from a browser.
