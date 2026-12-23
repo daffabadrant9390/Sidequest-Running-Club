@@ -68,17 +68,6 @@ function PublishedRun({ run }: { run: Run }) {
 export function WeeklyRunScreen({ initialRun }: { initialRun?: Run | null }) {
   const { data: run, isPending, isError, error, refetch } = useNextPublishedRun(initialRun);
 
-  if (isPending) {
-    return (
-      <>
-        <PageHeading title="Weekly run" />
-        <p role="status" className={`${pageContainerStyles} pb-24 text-muted-foreground`}>
-          Loading this week&apos;s run…
-        </p>
-      </>
-    );
-  }
-
   if (isError) {
     return (
       <>
@@ -94,6 +83,17 @@ export function WeeklyRunScreen({ initialRun }: { initialRun?: Run | null }) {
             Try again
           </Button>
         </div>
+      </>
+    );
+  }
+
+  if (isPending || run === undefined) {
+    return (
+      <>
+        <PageHeading title="Weekly run" />
+        <p role="status" className={`${pageContainerStyles} pb-24 text-muted-foreground`}>
+          Loading this week&apos;s run…
+        </p>
       </>
     );
   }
