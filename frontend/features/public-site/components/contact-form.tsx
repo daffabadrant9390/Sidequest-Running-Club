@@ -56,7 +56,7 @@ export function ContactForm() {
   if (isSent) {
     return (
       <div role="status" className="flex flex-col items-start gap-4">
-        <h2 className="font-heading text-3xl uppercase">Thank you</h2>
+        <h2 className="font-heading text-2xl sm:text-3xl uppercase">Thank you</h2>
         <p className="text-muted-foreground">
           Your message is with us. We will reply to the WhatsApp number or email you left.
         </p>

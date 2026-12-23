@@ -35,7 +35,7 @@ export function RegistrationClosedPanel({ run }: { run: Run }) {
       <span className="inline-flex min-h-9 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background">
         {badge}
       </span>
-      <p className="font-heading text-4xl uppercase">Registration closed</p>
+      <p className="font-heading text-3xl sm:text-4xl uppercase">Registration closed</p>
       <p className="mb-3 max-w-sm text-muted-foreground">{text}</p>
       <FollowLinks />
       <p className="text-sm text-muted-foreground">The next run is announced there first.</p>

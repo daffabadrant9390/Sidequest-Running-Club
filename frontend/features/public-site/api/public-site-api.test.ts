@@ -3,6 +3,7 @@ import { fetchPublicJson } from "@/lib/api/fetch-public-json";
 import {
   getPublicGallery,
   getPublicHeroSlides,
+  getPublicLegalPage,
   getPublicNextRun,
   getPublicSettings,
 } from "./public-site-api";
@@ -40,6 +41,28 @@ describe("public site api", () => {
     expect(fetchMock.mock.calls[1]?.[0].path).toBe(
       "/api/public/gallery?page=2&pageSize=24&tag=Long+Run",
     );
+  });
+
+  it("reads a legal page, and gives null when it is not published or cannot be loaded", async () => {
+    fetchMock.mockResolvedValueOnce({ legalPage: null });
+    await expect(getPublicLegalPage("privacy-policy")).resolves.toBeNull();
+    expect(fetchMock.mock.calls[0]?.[0].path).toBe("/api/public/legal-pages/privacy-policy");
+
+    const legalPage = {
+      page: {
+        kind: "terms-and-conditions",
+        title: "Terms",
+        description: null,
+        published: true,
+        updatedAt: null,
+      },
+      sections: [],
+    };
+    fetchMock.mockResolvedValueOnce({ legalPage });
+    await expect(getPublicLegalPage("terms-and-conditions")).resolves.toEqual(legalPage);
+
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    await expect(getPublicLegalPage("privacy-policy")).resolves.toBeNull();
   });
 
   it("tells a run from no run", async () => {

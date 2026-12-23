@@ -148,7 +148,7 @@ export function HeroSlideListScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-3xl uppercase">Hero slides</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl uppercase">Hero slides</h1>
         <div className="flex flex-wrap gap-2">
           {hasUnsavedOrder ? (
             <>

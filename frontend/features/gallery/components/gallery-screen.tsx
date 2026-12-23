@@ -154,7 +154,7 @@ export function GalleryScreen() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-3xl uppercase">Gallery</h1>
+          <h1 className="font-heading text-2xl sm:text-3xl uppercase">Gallery</h1>
           {data ? (
             <p className="text-muted-foreground">
               {pluralize(data.photoCount + data.videoCount, "item")} ·{" "}

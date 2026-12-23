@@ -10,7 +10,7 @@ function Fact({ label, children }: { label: string; children: string }) {
       <dt className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="text-lg font-bold break-words">{children}</dd>
+      <dd className="text-base sm:text-lg font-bold break-words">{children}</dd>
     </div>
   );
 }
@@ -20,16 +20,16 @@ export function HomeNextRun({ run }: { run: Run | null }) {
   return (
     <section
       aria-labelledby="home-next-run-heading"
-      className="mx-auto w-full max-w-[1240px] px-5 pb-16 md:px-10 md:pb-24"
+      className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 pb-16 md:px-10 md:pb-24"
     >
-      <div className="flex flex-col gap-6 rounded-(--radius-card) border border-border bg-card p-6 md:p-10">
+      <div className="flex flex-col gap-6 rounded-(--radius-card) border border-border bg-card p-5 sm:p-6 md:p-10">
         <div>
           <p className="text-[13px] font-semibold tracking-[0.14em] text-accent uppercase">
             / Weekly run
           </p>
           <h2
             id="home-next-run-heading"
-            className="mt-3 font-heading text-3xl break-words uppercase md:text-5xl"
+            className="mt-3 font-heading text-heading break-words uppercase"
           >
             {run ? run.title : "Next run is being planned"}
           </h2>

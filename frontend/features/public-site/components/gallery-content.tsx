@@ -22,7 +22,7 @@ interface GalleryContentProps {
 
 function GalleryMessage({ heading, children }: { heading: string; children: string }) {
   return (
-    <div className="rounded-(--radius-card) border border-border bg-card px-6 py-14 text-center">
+    <div className="rounded-(--radius-card) border border-border bg-card px-4 py-10 text-center sm:px-6 sm:py-14">
       <h2 className="font-heading text-2xl uppercase">{heading}</h2>
       <p className="mx-auto mt-2 max-w-md text-muted-foreground">{children}</p>
     </div>

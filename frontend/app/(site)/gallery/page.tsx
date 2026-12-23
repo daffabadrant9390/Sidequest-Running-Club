@@ -36,7 +36,7 @@ export default function GalleryPage({ searchParams }: GalleryPageProps) {
         title="Gallery"
         summary="Moments from our runs. Long runs, events, shoots and the people who make them."
       />
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-5 pb-24 md:px-10">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-4 sm:px-5 pb-14 sm:pb-24 md:px-10">
         <Suspense fallback={<ImageGridSkeleton label="Loading the gallery…" />}>
           <GalleryFromAddress searchParams={searchParams} />
         </Suspense>

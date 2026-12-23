@@ -51,7 +51,7 @@ function SettingsForm({ settings }: { settings: SiteSettings }) {
     <form
       onSubmit={saveSettings}
       noValidate
-      className="flex flex-col gap-4 rounded-(--radius-card) border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-(--radius-card) border border-border bg-card p-4 sm:p-5"
     >
       <h2 className="font-heading text-lg uppercase">Contact and social links</h2>
       <TextField
@@ -128,7 +128,7 @@ export function SettingsScreen() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="font-heading text-3xl uppercase">Settings</h1>
+      <h1 className="font-heading text-2xl sm:text-3xl uppercase">Settings</h1>
       {isPending ? (
         <FormSkeleton label="Loading the settings…" />
       ) : isError ? (
@@ -140,7 +140,7 @@ export function SettingsScreen() {
         <SettingsForm settings={settings} />
       )}
 
-      <section className="flex flex-col gap-4 rounded-(--radius-card) border border-border bg-card p-5">
+      <section className="flex flex-col gap-4 rounded-(--radius-card) border border-border bg-card p-4 sm:p-5">
         <h2 className="font-heading text-lg uppercase">Change password</h2>
         <ChangePasswordForm />
       </section>

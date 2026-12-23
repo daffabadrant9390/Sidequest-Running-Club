@@ -40,7 +40,7 @@ export function RunMapsPanel({ run }: { run: Run }) {
   }
 
   return (
-    <div className="rounded-(--radius-card) border border-border bg-card p-5">
+    <div className="rounded-(--radius-card) border border-border bg-card p-4 sm:p-5">
       {maps.length === 1 && maps[0] ? (
         <div className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold">{maps[0].label}</h2>

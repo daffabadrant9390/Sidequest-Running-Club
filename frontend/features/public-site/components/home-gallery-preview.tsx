@@ -14,7 +14,7 @@ export function HomeGalleryPreview({ items }: { items: GalleryItem[] }) {
   return (
     <section
       aria-labelledby="home-gallery-heading"
-      className="mx-auto w-full max-w-[1240px] px-5 pb-16 md:px-10 md:pb-24"
+      className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 pb-16 md:px-10 md:pb-24"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -23,7 +23,7 @@ export function HomeGalleryPreview({ items }: { items: GalleryItem[] }) {
           </p>
           <h2
             id="home-gallery-heading"
-            className="mt-3 font-heading text-3xl break-words uppercase md:text-5xl"
+            className="mt-3 font-heading text-title break-words uppercase"
           >
             From our runs
           </h2>

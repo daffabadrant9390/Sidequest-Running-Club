@@ -14,10 +14,10 @@ export function RegistrationSuccess({
 }: RegistrationSuccessProps) {
   return (
     <div role="status" className="flex flex-col items-center gap-3 py-6 text-center">
-      <p className="font-heading text-4xl uppercase text-accent">
+      <p className="font-heading text-3xl sm:text-4xl uppercase text-accent">
         {wasAlreadyRegistered ? "Already in!" : "You're in!"}
       </p>
-      <p className="text-lg">
+      <p className="text-base sm:text-lg">
         {wasAlreadyRegistered
           ? `We already have this WhatsApp number for this run, ${fullName}.`
           : `See you at the titik kumpul, ${fullName}.`}

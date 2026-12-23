@@ -27,14 +27,14 @@ function StatCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col gap-1 rounded-(--radius-card) border border-border bg-card p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="font-heading text-3xl">{value}</p>
+      <p className="font-heading text-2xl sm:text-3xl">{value}</p>
     </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-(--radius-card) border border-border bg-card p-5">
+    <section className="flex flex-col gap-3 rounded-(--radius-card) border border-border bg-card p-4 sm:p-5">
       <h2 className="font-heading text-lg uppercase">{title}</h2>
       {children}
     </section>
@@ -208,7 +208,7 @@ export function DashboardHome() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 className="font-heading text-3xl uppercase">Overview</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl uppercase">Overview</h1>
         <p className="text-muted-foreground">Signed in as {currentUser?.displayName}.</p>
       </div>
       {isPending ? (

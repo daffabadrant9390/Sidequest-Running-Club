@@ -39,9 +39,9 @@ export default async function ContactPage() {
         title="Say hi"
         summary="Want to join, collaborate or help at an event? Send us a message."
       />
-      <div className="mx-auto grid w-full max-w-[1240px] items-start gap-10 px-5 pb-24 md:px-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-[1240px] items-start gap-10 px-4 sm:px-5 pb-14 sm:pb-24 md:px-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <ContactDetails links={links} />
-        <div className="rounded-(--radius-card) border border-border bg-card p-6 md:p-8">
+        <div className="rounded-(--radius-card) border border-border bg-card p-5 sm:p-6 md:p-8">
           <ContactForm />
         </div>
       </div>

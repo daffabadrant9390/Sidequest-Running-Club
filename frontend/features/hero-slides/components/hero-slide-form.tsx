@@ -31,7 +31,7 @@ type HeroSlideFormProps = { mode: "create" } | { mode: "edit"; slide: HeroSlide 
 
 function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-(--radius-card) border border-border bg-card p-5">
+    <section className="flex flex-col gap-4 rounded-(--radius-card) border border-border bg-card p-4 sm:p-5">
       <h2 className="font-heading text-lg uppercase">{title}</h2>
       {children}
     </section>

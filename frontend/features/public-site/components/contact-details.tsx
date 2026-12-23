@@ -8,7 +8,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
       <dt className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="text-lg break-words">{children}</dd>
+      <dd className="text-base sm:text-lg break-words">{children}</dd>
     </div>
   );
 }

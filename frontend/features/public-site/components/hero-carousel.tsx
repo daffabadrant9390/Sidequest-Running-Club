@@ -93,12 +93,12 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               canAnimate={canAnimate}
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/10" />
-            <div className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1240px] flex-col px-5 pb-28 md:px-10 md:pb-32">
-              <p className="max-w-3xl font-heading text-5xl leading-[0.95] break-words uppercase md:text-7xl">
+            <div className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1240px] flex-col px-4 sm:px-5 pb-28 md:px-10 md:pb-32">
+              <p className="max-w-3xl font-heading text-display leading-[0.95] break-words uppercase">
                 {slide.headline}
               </p>
               {slide.subtitle ? (
-                <p className="mt-4 max-w-xl text-lg text-white/85">{slide.subtitle}</p>
+                <p className="mt-4 max-w-xl text-base sm:text-lg text-white/85">{slide.subtitle}</p>
               ) : null}
               <SlideButton slide={slide} />
             </div>
@@ -107,7 +107,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       })}
 
       {hasSeveralSlides ? (
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1240px] items-center justify-between gap-4 px-5 pb-6 md:px-10 md:pb-8">
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-5 pb-6 md:px-10 md:pb-8">
           <div className="flex items-center gap-1" role="group" aria-label="Choose a slide">
             {slides.map((slide, index) => (
               <button

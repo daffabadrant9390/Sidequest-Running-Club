@@ -17,6 +17,9 @@ import type { GalleryService } from './features/gallery/gallery-service.js';
 import { createHeroSlideController } from './features/hero-slides/hero-slide-controller.js';
 import { createHeroSlideRoutes } from './features/hero-slides/hero-slide-routes.js';
 import type { HeroSlideService } from './features/hero-slides/hero-slide-service.js';
+import { createLegalPageController } from './features/legal-pages/legal-page-controller.js';
+import { createLegalPageRoutes } from './features/legal-pages/legal-page-routes.js';
+import type { LegalPageService } from './features/legal-pages/legal-page-service.js';
 import { createOverviewRoutes } from './features/overview/overview-routes.js';
 import type { OverviewService } from './features/overview/overview-service.js';
 import {
@@ -64,6 +67,7 @@ export interface ApplicationDependencies {
   heroSlideService: HeroSlideService;
   galleryService: GalleryService;
   contactMessageService: ContactMessageService;
+  legalPageService: LegalPageService;
   overviewService: OverviewService;
   /** Refreshes the public pages after a dashboard change. Left out in tests. */
   revalidatePublicContent?: PublicContentRevalidator;
@@ -89,6 +93,7 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
     heroSlideService,
     galleryService,
     contactMessageService,
+    legalPageService,
     overviewService,
     revalidatePublicContent,
     limitLoginAttempts,
@@ -146,7 +151,7 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
 
   if (revalidatePublicContent !== undefined) {
     application.use(
-      ['/api/runs', '/api/settings', '/api/hero-slides', '/api/gallery-items'],
+      ['/api/runs', '/api/settings', '/api/hero-slides', '/api/gallery-items', '/api/legal-pages'],
       createRevalidateAfterChange(revalidatePublicContent),
     );
   }
@@ -181,6 +186,7 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
   const heroSlideController = createHeroSlideController(heroSlideService);
   const galleryController = createGalleryController(galleryService);
   const contactMessageController = createContactMessageController(contactMessageService);
+  const legalPageController = createLegalPageController(legalPageService);
 
   application.use(
     '/api/settings',
@@ -197,6 +203,10 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
   application.use(
     '/api/gallery-items',
     createGalleryRoutes({ galleryController, requireAuthenticatedUser, requireAdminRole }),
+  );
+  application.use(
+    '/api/legal-pages',
+    createLegalPageRoutes({ legalPageController, requireAuthenticatedUser, requireAdminRole }),
   );
   application.use(
     '/api/messages',
@@ -217,6 +227,7 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
       heroSlideController,
       galleryController,
       contactMessageController,
+      legalPageController,
       siteSettingsService,
       limitContactSubmissions,
     }),

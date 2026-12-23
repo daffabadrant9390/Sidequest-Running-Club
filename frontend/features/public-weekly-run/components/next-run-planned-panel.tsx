@@ -3,7 +3,7 @@ import { FollowLinks } from "./follow-links";
 /** Shown when no run is published: a route being drawn next to a clock, and where to follow. */
 export function NextRunPlannedPanel() {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-(--radius-card) border border-border bg-card px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-(--radius-card) border border-border bg-card px-4 py-10 text-center sm:px-6 sm:py-14">
       <svg
         viewBox="0 0 320 180"
         width="240"
@@ -62,7 +62,7 @@ export function NextRunPlannedPanel() {
           />
         </g>
       </svg>
-      <h2 className="font-heading text-3xl uppercase md:text-4xl">Next run is being planned</h2>
+      <h2 className="font-heading text-title uppercase">Next run is being planned</h2>
       <p className="mb-3 max-w-md text-muted-foreground">
         We are putting the next Sunday run together. Please wait a little. It will show up here as
         soon as it is announced.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo_Black, Inter } from "next/font/google";
 
 import { getSiteUrl } from "@/lib/site-url";
+import { buildThemeInitScript } from "@/lib/theme/theme-preference";
 import { SITE_DESCRIPTION, SITE_LOCALE, SITE_NAME, SITE_TAGLINE } from "@/lib/seo/site-identity";
 
 import { Providers } from "./providers";
@@ -52,7 +53,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivoBlack.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${archivoBlack.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Sets the saved theme before the first paint, so there is no flash of the wrong one. */}
+        <script dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>
       </body>

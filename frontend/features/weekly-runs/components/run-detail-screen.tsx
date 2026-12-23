@@ -49,7 +49,7 @@ export function RunDetailScreen({ runId, initialTab }: RunDetailScreenProps) {
         <>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-heading text-3xl uppercase">{run.title}</h1>
+              <h1 className="font-heading text-2xl sm:text-3xl uppercase">{run.title}</h1>
               <RunStatusBadges run={run} />
             </div>
             <p className="text-muted-foreground">

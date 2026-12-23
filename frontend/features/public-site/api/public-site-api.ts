@@ -4,6 +4,11 @@ import {
   galleryListResponseSchema,
   type GalleryList,
 } from "@/features/gallery/api/gallery-schemas";
+import {
+  publicLegalPageResponseSchema,
+  type LegalPageKind,
+  type LegalPageWithSections,
+} from "@/features/legal-pages/api/legal-page-schemas";
 import type { HeroSlide } from "@/features/hero-slides/api/hero-slide-schemas";
 import { nextPublishedRunResponseSchema } from "@/features/public-weekly-run/api/public-weekly-run-schemas";
 import {
@@ -79,6 +84,25 @@ async function readNextRun(): Promise<Run | null> {
     responseSchema: nextPublishedRunResponseSchema,
   });
   return run;
+}
+
+async function readLegalPage(kind: LegalPageKind): Promise<LegalPageWithSections | null> {
+  "use cache";
+  cacheLife(PUBLIC_CONTENT_LIFETIME);
+  cacheTag(PUBLIC_CONTENT_CACHE_TAG);
+  const { legalPage } = await fetchPublicJson({
+    path: `/api/public/legal-pages/${kind}`,
+    responseSchema: publicLegalPageResponseSchema,
+  });
+  return legalPage;
+}
+
+/**
+ * A legal page for visitors. It is null while the team has not published it or it has no sections
+ * yet, and also when the backend cannot be reached; both show the "ready soon" notice.
+ */
+export function getPublicLegalPage(kind: LegalPageKind): Promise<LegalPageWithSections | null> {
+  return orNull(() => readLegalPage(kind));
 }
 
 /** The settings of the website, or null when the backend cannot be reached. */

@@ -6,6 +6,8 @@ import {
   contactMessages,
   galleryItems,
   heroSlides,
+  legalPageSections,
+  legalPages,
   mediaAssets,
   registrations,
   runs,
@@ -34,6 +36,8 @@ import { createGalleryRepository } from '../features/gallery/gallery-repository.
 import { createGalleryService } from '../features/gallery/gallery-service.js';
 import { createHeroSlideRepository } from '../features/hero-slides/hero-slide-repository.js';
 import { createHeroSlideService } from '../features/hero-slides/hero-slide-service.js';
+import { createLegalPageRepository } from '../features/legal-pages/legal-page-repository.js';
+import { createLegalPageService } from '../features/legal-pages/legal-page-service.js';
 import { createOverviewService } from '../features/overview/overview-service.js';
 import { createSiteSettingsRepository } from '../features/site-settings/site-settings-repository.js';
 import { createSiteSettingsService } from '../features/site-settings/site-settings-service.js';
@@ -118,6 +122,9 @@ export async function createTestApplicationFixture() {
   const contactMessageService = createContactMessageService({
     contactMessageRepository: createContactMessageRepository(database),
   });
+  const legalPageService = createLegalPageService({
+    legalPageRepository: createLegalPageRepository(database),
+  });
   const siteSettingsService = createSiteSettingsService({
     siteSettingsRepository: createSiteSettingsRepository(database),
   });
@@ -144,6 +151,7 @@ export async function createTestApplicationFixture() {
     heroSlideService,
     galleryService,
     contactMessageService,
+    legalPageService,
     overviewService,
     limitLoginAttempts: createLoginAttemptLimiter({
       maxAttempts: 1000,
@@ -180,6 +188,7 @@ export async function createTestApplicationFixture() {
     heroSlideService,
     galleryService,
     contactMessageService,
+    legalPageService,
 
     async createUser(
       role: UserRole,
@@ -214,6 +223,8 @@ export async function createTestApplicationFixture() {
     },
 
     async clearAllRows(): Promise<void> {
+      await database.delete(legalPageSections);
+      await database.delete(legalPages);
       await database.delete(contactMessages);
       await database.delete(siteSettings);
       await database.delete(heroSlides);
