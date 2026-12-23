@@ -1,12 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 
-export const REVALIDATION_SECRET_HEADER = "x-revalidate-secret";
+export const REVALIDATE_SECRET_HEADER = "x-revalidate-secret";
 
 /**
  * Compares the secret sent by the backend with the one this site knows.
  * It takes the same time for every wrong guess, and says no when no secret is set at all.
  */
-export function isValidRevalidationSecret(
+export function isValidRevalidateSecret(
   receivedSecret: string | null,
   expectedSecret: string | undefined,
 ): boolean {

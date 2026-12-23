@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express, type RequestHandler } from 'express';
-import helmet from 'helmet';
+import { default as helmet } from 'helmet';
 import type { Logger } from 'pino';
 
 import type { ApplicationEnvironment } from './configuration/environment.js';
@@ -22,7 +22,7 @@ import type { OverviewService } from './features/overview/overview-service.js';
 import {
   createRevalidateAfterChange,
   type PublicContentRevalidator,
-} from './features/public-content/public-content-revalidation.js';
+} from './features/public-content/public-content-revalidate.js';
 import { createPublicContentRoutes } from './features/public-content/public-content-routes.js';
 import { createSiteSettingsController } from './features/site-settings/site-settings-controller.js';
 import { createSiteSettingsRoutes } from './features/site-settings/site-settings-routes.js';

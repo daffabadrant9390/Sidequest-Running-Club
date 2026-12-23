@@ -1,8 +1,8 @@
 import type { RequestHandler } from 'express';
 import type { Logger } from 'pino';
 
-export const REVALIDATION_SECRET_HEADER = 'x-revalidate-secret';
-const REVALIDATION_PATH = '/revalidate-public-content';
+export const REVALIDATE_SECRET_HEADER = 'x-revalidate-secret';
+const REVALIDATE_PATH = '/revalidate-public-content';
 const METHODS_THAT_DO_NOT_CHANGE_DATA = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export type PublicContentRevalidator = () => Promise<void>;
@@ -29,16 +29,16 @@ export function createPublicContentRevalidator({
   fetchImplementation = fetch,
   timeoutInMilliseconds = 4000,
 }: RevalidatorOptions): PublicContentRevalidator {
-  const revalidationUrl = new URL(REVALIDATION_PATH, frontendUrl).toString();
+  const revalidateUrl = new URL(REVALIDATE_PATH, frontendUrl).toString();
 
   return async () => {
     if (secret === undefined) {
       return;
     }
     try {
-      const response = await fetchImplementation(revalidationUrl, {
+      const response = await fetchImplementation(revalidateUrl, {
         method: 'POST',
-        headers: { [REVALIDATION_SECRET_HEADER]: secret },
+        headers: { [REVALIDATE_SECRET_HEADER]: secret },
         signal: AbortSignal.timeout(timeoutInMilliseconds),
       });
       if (!response.ok) {
