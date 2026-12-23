@@ -11,17 +11,20 @@ import { NextRunPlannedPanel } from "./next-run-planned-panel";
 import { RegistrationPanel } from "./registration-panel";
 import { RunInfoCard } from "./run-info-card";
 import { RunMapsPanel } from "./run-maps-panel";
+import { WeeklyRunSkeleton } from "./weekly-run-skeleton";
 
-const pageContainerStyles = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
+const pageContainerStyles = "mx-auto w-full max-w-[1240px] px-4 sm:px-5 md:px-10";
 
 function PageHeading({ title, summary }: { title: string; summary?: string }) {
   return (
-    <div className={`${pageContainerStyles} pt-14 pb-8 md:pt-20`}>
+    <div className={`${pageContainerStyles} pt-8 pb-6 sm:pt-14 sm:pb-8 md:pt-20`}>
       <p className="text-[13px] font-semibold tracking-[0.14em] text-accent uppercase">
         / Weekly run
       </p>
-      <h1 className="mt-3 font-heading text-5xl break-words uppercase md:text-7xl">{title}</h1>
-      {summary ? <p className="mt-3 max-w-xl text-lg text-muted-foreground">{summary}</p> : null}
+      <h1 className="mt-3 font-heading text-heading break-words uppercase">{title}</h1>
+      {summary ? (
+        <p className="mt-3 max-w-xl text-base sm:text-lg text-muted-foreground">{summary}</p>
+      ) : null}
     </div>
   );
 }
@@ -49,7 +52,7 @@ function PublishedRun({ run }: { run: Run }) {
     <>
       <PageHeading title={run.title} summary={summary} />
       <div
-        className={`${pageContainerStyles} grid items-start gap-6 pb-24 lg:grid-cols-2 lg:gap-12`}
+        className={`${pageContainerStyles} grid items-start gap-6 pb-14 sm:pb-24 lg:grid-cols-2 lg:gap-12`}
       >
         <div className="flex flex-col gap-5">
           <RunBanner run={run} />
@@ -74,7 +77,7 @@ export function WeeklyRunScreen({ initialRun }: { initialRun?: Run | null }) {
         <PageHeading title="Weekly run" />
         <div
           role="alert"
-          className={`${pageContainerStyles} flex flex-col items-start gap-3 pb-24`}
+          className={`${pageContainerStyles} flex flex-col items-start gap-3 pb-14 sm:pb-24`}
         >
           <p className="text-accent">
             {error instanceof ApiError ? error.message : "We could not load this week's run."}
@@ -91,9 +94,7 @@ export function WeeklyRunScreen({ initialRun }: { initialRun?: Run | null }) {
     return (
       <>
         <PageHeading title="Weekly run" />
-        <p role="status" className={`${pageContainerStyles} pb-24 text-muted-foreground`}>
-          Loading this week&apos;s run…
-        </p>
+        <WeeklyRunSkeleton />
       </>
     );
   }
@@ -102,7 +103,7 @@ export function WeeklyRunScreen({ initialRun }: { initialRun?: Run | null }) {
     return (
       <>
         <PageHeading title="Weekly run" />
-        <div className={`${pageContainerStyles} pb-24`}>
+        <div className={`${pageContainerStyles} pb-14 sm:pb-24`}>
           <NextRunPlannedPanel />
         </div>
       </>

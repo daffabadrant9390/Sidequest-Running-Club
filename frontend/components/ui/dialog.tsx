@@ -4,11 +4,15 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { joinClassNames } from "@/lib/class-names";
+
 interface DialogProps {
   title: string;
   description?: string;
   /** Called when the person closes the dialog with the close button, Escape or a click outside. */
   onClose: () => void;
+  /** "wide" gives forms with a lot of text, such as the rich text editor, more room. */
+  size?: "default" | "wide";
   children: ReactNode;
 }
 
@@ -16,7 +20,7 @@ interface DialogProps {
  * A modal dialog. It traps the keyboard focus, closes on Escape and gives the title and the
  * description to screen readers. Render it only while it should be open.
  */
-export function Dialog({ title, description, onClose, children }: DialogProps) {
+export function Dialog({ title, description, onClose, size = "default", children }: DialogProps) {
   return (
     <DialogPrimitive.Root
       open
@@ -30,7 +34,10 @@ export function Dialog({ title, description, onClose, children }: DialogProps) {
         <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/60 p-4">
           <DialogPrimitive.Content
             {...(description ? {} : { "aria-describedby": undefined })}
-            className="dialog-content relative w-full max-w-lg rounded-(--radius-card) border border-border bg-card p-6 text-foreground"
+            className={joinClassNames(
+              "dialog-content relative w-full rounded-(--radius-card) border border-border bg-card p-6 text-foreground",
+              size === "wide" ? "max-w-3xl" : "max-w-lg",
+            )}
           >
             <DialogPrimitive.Title className="pr-10 font-heading text-xl uppercase">
               {title}

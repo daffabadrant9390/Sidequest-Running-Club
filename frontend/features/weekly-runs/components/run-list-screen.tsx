@@ -83,7 +83,7 @@ export function RunListScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-3xl uppercase">Weekly runs</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl uppercase">Weekly runs</h1>
         <Button renderAsChild>
           <Link href="/admin/runs/new">
             <Plus aria-hidden="true" className="size-5" />

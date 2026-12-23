@@ -33,7 +33,7 @@ export function RegistrationPanel({ run }: { run: Run }) {
     <section
       id="join"
       aria-label="Registration for this run"
-      className="scroll-mt-6 rounded-(--radius-card) border border-border bg-card p-6 md:p-8"
+      className="scroll-mt-6 rounded-(--radius-card) border border-border bg-card p-5 sm:p-6 md:p-8"
     >
       {submission ? (
         <RegistrationSuccess
@@ -43,7 +43,7 @@ export function RegistrationPanel({ run }: { run: Run }) {
         />
       ) : run.registrationState === "open" ? (
         <>
-          <h2 className="font-heading text-3xl uppercase">Join this run</h2>
+          <h2 className="font-heading text-2xl sm:text-3xl uppercase">Join this run</h2>
           <p className="mt-1 mb-6 text-muted-foreground">{describeSpots(run)}</p>
           <RegistrationForm run={run} onRegistered={setSubmission} />
         </>

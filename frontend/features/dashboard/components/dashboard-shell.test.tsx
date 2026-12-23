@@ -177,4 +177,14 @@ describe("DashboardShell", () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/admin/log-in"));
   });
+
+  it("has a theme button in the sidebar and in the More menu", async () => {
+    renderShell();
+
+    expect(screen.getByRole("button", { name: /^Theme: System/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(
+      within(screen.getByRole("dialog")).getByRole("button", { name: /^Theme: System/ }),
+    ).toBeInTheDocument();
+  });
 });

@@ -95,7 +95,7 @@ export function ContactMessageScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-heading text-3xl uppercase">Messages</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl uppercase">Messages</h1>
         {data && data.newCount > 0 ? (
           <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
             {data.newCount} new

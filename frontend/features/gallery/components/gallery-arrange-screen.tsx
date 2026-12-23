@@ -170,7 +170,7 @@ export function GalleryArrangeScreen() {
             <ArrowLeft aria-hidden="true" className="size-4" />
             Back to gallery
           </Link>
-          <h1 className="font-heading text-3xl uppercase">Arrange gallery</h1>
+          <h1 className="font-heading text-2xl sm:text-3xl uppercase">Arrange gallery</h1>
           <p className="text-muted-foreground">
             Drag the handle of an item to move it. The first item is shown first on the website. The
             new order is only used after you press Save order.

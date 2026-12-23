@@ -1,7 +1,12 @@
 @import "tailwindcss";
 
-/* Design tokens from the PRD design system. Light is the default, dark follows the system setting. */
+/* "dark:" classes follow the theme on <html>, which the theme toggle sets (see lib/theme). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Design tokens from the PRD design system. The theme toggle puts data-theme="light" or "dark" on
+   <html> before the page is drawn. Without it (scripts blocked) the device setting decides. */
 :root {
+  color-scheme: light;
   --background: #f4f3ef;
   --foreground: #111113;
   --muted-foreground: #55555a;
@@ -20,8 +25,27 @@
   --radius-input: 12px;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #050505;
+  --foreground: #f2f1ec;
+  --muted-foreground: #a6a6ab;
+  --card: #0f0f11;
+  --border: #26262a;
+  --soft-surface: #131315;
+  --accent: #ff5252;
+  --accent-foreground: #050505;
+  --success: #5bd58a;
+  --success-surface: #10251a;
+  --warning: #f2c25b;
+  --warning-surface: #2a2010;
+  --info: #7fb2ff;
+  --info-surface: #0f1c33;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
     --background: #050505;
     --foreground: #f2f1ec;
     --muted-foreground: #a6a6ab;
@@ -58,6 +82,18 @@
   --radius-input: var(--radius-input);
   --font-sans: var(--font-inter);
   --font-heading: var(--font-archivo-black);
+
+  /* Headings that grow smoothly with the screen: small on a phone, comfortable on a desktop.
+     display: short page titles and the hero. heading: sentences and titles typed in the dashboard,
+     which can be long. title: headings of a section or a card. */
+  --text-display: clamp(2rem, 1.1rem + 3.2vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display-sm: clamp(1.75rem, 1rem + 3vw, 3rem);
+  --text-display-sm--line-height: 1.1;
+  --text-heading: clamp(1.5rem, 1.05rem + 1.7vw, 2.5rem);
+  --text-heading--line-height: 1.15;
+  --text-title: clamp(1.375rem, 1rem + 1.2vw, 2rem);
+  --text-title--line-height: 1.2;
 }
 
 body {
@@ -255,6 +291,168 @@ input[type="search"]::-webkit-search-decoration {
   }
 
   .clock-hand {
+    animation: none;
+  }
+}
+
+/* Text written in the dashboard's rich text editor, on the website and inside the editor. */
+.rich-text {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.rich-text > * + * {
+  margin-top: 1rem;
+}
+
+.rich-text h2 {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  margin-top: 1.75rem;
+}
+
+.rich-text h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+}
+
+.rich-text h4 {
+  font-weight: 700;
+}
+
+.rich-text ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.rich-text ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.rich-text li + li {
+  margin-top: 0.4rem;
+}
+
+.rich-text li > p {
+  margin: 0;
+}
+
+.rich-text a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.rich-text blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+}
+
+.rich-text hr {
+  border-color: var(--border);
+}
+
+.rich-text code {
+  background: var(--soft-surface);
+  border-radius: 6px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+}
+
+.rich-text pre {
+  background: var(--soft-surface);
+  border-radius: 12px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.rich-text table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rich-text th,
+.rich-text td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.rich-text-editor .ProseMirror {
+  min-height: 14rem;
+  outline: none;
+}
+
+/* The phone menu: the panel slides in from the right while the dark layer behind it fades, and the
+   links follow one after another. Closing is a little quicker than opening so it never feels slow. */
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.drawer-overlay[data-state="open"] {
+  animation: drawer-fade-in 280ms ease-out both;
+}
+
+.drawer-overlay[data-state="closed"] {
+  animation: drawer-fade-out 220ms ease-in both;
+}
+
+.drawer-panel[data-state="open"] {
+  animation: drawer-slide-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer-panel[data-state="closed"] {
+  animation: drawer-slide-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.drawer-panel[data-state="open"] .drawer-item {
+  animation: drawer-item-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(120ms + var(--item-index, 0) * 50ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel[data-state="open"] {
+    animation: drawer-fade-in 160ms linear both;
+  }
+
+  .drawer-panel[data-state="closed"] {
+    animation: drawer-fade-out 160ms linear both;
+  }
+
+  .drawer-panel[data-state="open"] .drawer-item {
     animation: none;
   }
 }

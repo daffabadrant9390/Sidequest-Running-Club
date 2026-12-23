@@ -23,6 +23,8 @@ import { createGalleryRepository } from './features/gallery/gallery-repository.j
 import { createGalleryService } from './features/gallery/gallery-service.js';
 import { createHeroSlideRepository } from './features/hero-slides/hero-slide-repository.js';
 import { createHeroSlideService } from './features/hero-slides/hero-slide-service.js';
+import { createLegalPageRepository } from './features/legal-pages/legal-page-repository.js';
+import { createLegalPageService } from './features/legal-pages/legal-page-service.js';
 import { createOverviewService } from './features/overview/overview-service.js';
 import { createSiteSettingsRepository } from './features/site-settings/site-settings-repository.js';
 import { createSiteSettingsService } from './features/site-settings/site-settings-service.js';
@@ -93,6 +95,9 @@ const application: Express = createApplication({
   heroSlideService,
   galleryService,
   contactMessageService,
+  legalPageService: createLegalPageService({
+    legalPageRepository: createLegalPageRepository(database),
+  }),
   siteSettingsService: createSiteSettingsService({
     siteSettingsRepository: createSiteSettingsRepository(database),
   }),

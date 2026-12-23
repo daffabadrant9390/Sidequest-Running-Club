@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Scale,
   Settings,
   SlidersHorizontal,
   Users,
@@ -25,6 +26,7 @@ import {
 } from "@/features/authentication/hooks/use-current-user";
 import { useNewMessageCount } from "@/features/contact-messages/hooks/use-contact-messages";
 import { Dialog } from "@/components/ui/dialog";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { joinClassNames } from "@/lib/class-names";
 
 interface NavigationItem {
@@ -49,6 +51,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
   { label: "Messages", href: "/admin/messages", Icon: MessageSquare, isPrimaryOnPhone: true },
   { label: "Hero slides", href: "/admin/hero-slides", Icon: SlidersHorizontal },
   { label: "Gallery", href: "/admin/gallery", Icon: Images, isPrimaryOnPhone: true },
+  { label: "Legal pages", href: "/admin/legal-pages", Icon: Scale },
   { label: "User management", href: "/admin/users", Icon: Users },
   { label: "Settings", href: "/admin/settings", Icon: Settings },
 ];
@@ -133,10 +136,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <Ellipsis aria-hidden="true" className="size-5" />
             More
           </button>
+          <ThemeToggle
+            showLabel
+            className={joinClassNames(
+              itemStyles,
+              inactiveStyles,
+              "max-md:hidden md:mt-auto md:justify-start",
+            )}
+          />
           <button
             type="button"
             onClick={signOut}
-            className={joinClassNames(itemStyles, inactiveStyles, "max-md:hidden md:mt-auto")}
+            className={joinClassNames(itemStyles, inactiveStyles, "max-md:hidden")}
           >
             <LogOut aria-hidden="true" className="size-5" />
             Sign out
@@ -164,6 +175,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
+            <ThemeToggle
+              showLabel
+              className={joinClassNames(
+                "min-h-12 justify-start rounded-(--radius-input) px-3 font-semibold",
+                inactiveStyles,
+              )}
+            />
             <button
               type="button"
               onClick={signOut}

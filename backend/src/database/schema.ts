@@ -223,6 +223,41 @@ export const siteSettings = pgTable('site_settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const legalPageKindEnum = pgEnum('legal_page_kind', [
+  'privacy-policy',
+  'terms-and-conditions',
+]);
+
+/** The title and the short text at the top of a legal page. One row per page, made on first save. */
+export const legalPages = pgTable('legal_pages', {
+  kind: legalPageKindEnum('kind').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description'),
+  // A page that is not published shows "content will be ready soon" on the website.
+  published: boolean('published').notNull().default(false),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One titled part of a legal page. The body is HTML that was cleaned before it was saved. */
+export const legalPageSections = pgTable(
+  'legal_page_sections',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pageKind: legalPageKindEnum('page_kind').notNull(),
+    // Used for the link in the table of contents, so it must be unique within one page.
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    bodyHtml: text('body_html').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('legal_page_sections_page_kind_slug_index').on(table.pageKind, table.slug),
+    index('legal_page_sections_page_kind_sort_order_index').on(table.pageKind, table.sortOrder),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type MediaAssetRow = typeof mediaAssets.$inferSelect;
 export type RunRow = typeof runs.$inferSelect;
@@ -231,3 +266,5 @@ export type ContactMessageRow = typeof contactMessages.$inferSelect;
 export type HeroSlideRow = typeof heroSlides.$inferSelect;
 export type GalleryItemRow = typeof galleryItems.$inferSelect;
 export type SiteSettingRow = typeof siteSettings.$inferSelect;
+export type LegalPageRow = typeof legalPages.$inferSelect;
+export type LegalPageSectionRow = typeof legalPageSections.$inferSelect;

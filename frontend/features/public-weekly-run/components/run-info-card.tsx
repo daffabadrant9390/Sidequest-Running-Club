@@ -7,7 +7,7 @@ function InfoItem({ label, children }: { label: string; children: React.ReactNod
       <dt className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="text-lg font-bold break-words">{children}</dd>
+      <dd className="text-base sm:text-lg font-bold break-words">{children}</dd>
     </div>
   );
 }
@@ -18,7 +18,7 @@ const linkStyles =
 /** What, when and where: the facts people need before they decide to come. */
 export function RunInfoCard({ run }: { run: Run }) {
   return (
-    <div className="flex flex-col gap-5 rounded-(--radius-card) border border-border bg-card p-5">
+    <div className="flex flex-col gap-5 rounded-(--radius-card) border border-border bg-card p-4 sm:p-5">
       <dl className="grid grid-cols-2 gap-4">
         <InfoItem label="Date">{formatRunDate(run.runDate)}</InfoItem>
         <InfoItem label="Kumpul">{run.kumpulTime}</InfoItem>
