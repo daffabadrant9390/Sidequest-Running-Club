@@ -1,0 +1,33 @@
+import { Button } from "@/components/ui/button";
+
+interface RegistrationSuccessProps {
+  fullName: string;
+  wasAlreadyRegistered: boolean;
+  onRegisterAnother: () => void;
+}
+
+/** Shown in place of the form once someone is registered. */
+export function RegistrationSuccess({
+  fullName,
+  wasAlreadyRegistered,
+  onRegisterAnother,
+}: RegistrationSuccessProps) {
+  return (
+    <div role="status" className="flex flex-col items-center gap-3 py-6 text-center">
+      <p className="font-heading text-4xl uppercase text-accent">
+        {wasAlreadyRegistered ? "Already in!" : "You're in!"}
+      </p>
+      <p className="text-lg">
+        {wasAlreadyRegistered
+          ? `We already have this WhatsApp number for this run, ${fullName}.`
+          : `See you at the titik kumpul, ${fullName}.`}
+      </p>
+      <p className="mb-3 text-muted-foreground">
+        We&apos;ll message you on WhatsApp with the final details before the run.
+      </p>
+      <Button variant="secondary" onClick={onRegisterAnother}>
+        Register another person
+      </Button>
+    </div>
+  );
+}
