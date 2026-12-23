@@ -26,7 +26,7 @@ import { createHeroSlideService } from './features/hero-slides/hero-slide-servic
 import { createOverviewService } from './features/overview/overview-service.js';
 import { createSiteSettingsRepository } from './features/site-settings/site-settings-repository.js';
 import { createSiteSettingsService } from './features/site-settings/site-settings-service.js';
-import { createPublicContentRevalidator } from './features/public-content/public-content-revalidation.js';
+import { createPublicContentRevalidator } from './features/public-content/public-content-revalidate.js';
 import { createLogger } from './logging/create-logger.js';
 import { createLoginAttemptLimiter } from './middleware/limit-login-attempts.js';
 import { createRequestLimiter } from './middleware/limit-requests.js';

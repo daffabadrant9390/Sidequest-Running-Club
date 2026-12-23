@@ -39,7 +39,7 @@ describe('parseEnvironment', () => {
     expect(environment.SESSION_COOKIE_DOMAIN).toBeUndefined();
   });
 
-  it('reads the revalidation secret as optional and treats an empty one as not set', () => {
+  it('reads the revalidate secret as optional and treats an empty one as not set', () => {
     const secret = 'another-secret-that-is-at-least-thirty-two-chars';
 
     expect(

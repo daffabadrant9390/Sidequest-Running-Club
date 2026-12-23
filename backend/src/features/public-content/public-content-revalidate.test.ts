@@ -5,8 +5,8 @@ import request from 'supertest';
 import {
   createPublicContentRevalidator,
   createRevalidateAfterChange,
-  REVALIDATION_SECRET_HEADER,
-} from './public-content-revalidation.js';
+  REVALIDATE_SECRET_HEADER,
+} from './public-content-revalidate.js';
 
 const silentLogger = pino({ level: 'silent' });
 
@@ -26,7 +26,7 @@ describe('createPublicContentRevalidator', () => {
       'https://site.example.test/revalidate-public-content',
       expect.objectContaining({
         method: 'POST',
-        headers: { [REVALIDATION_SECRET_HEADER]: 'shared-secret' },
+        headers: { [REVALIDATE_SECRET_HEADER]: 'shared-secret' },
       }),
     );
   });
