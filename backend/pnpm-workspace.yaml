@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: false
+  '@swc/core': false
+  '@parcel/watcher': false

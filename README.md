@@ -11,28 +11,37 @@ Planning is done, development has not started. The product requirements (PRD) an
 
 ## Tech stack
 
-- Next.js (App Router) and TypeScript (strict mode)
-- Tailwind CSS and shadcn/ui
-- Neon Postgres (Drizzle or Prisma)
+- Frontend (`frontend/`): Next.js (App Router), TypeScript (strict mode), Tailwind CSS and shadcn/ui
+- Backend API (`backend/`): Express and TypeScript (strict mode)
+- Neon Postgres (Drizzle or Prisma), used by the backend
 - Cloudflare R2 for images and videos
 - Cloudflare Turnstile for form spam protection
 - Resend for email (invites and password reset)
-- Hosted on Vercel
+- Hosted on Vercel: two projects from this repository, one for `frontend/` and one for `backend/`
+- Jest for unit tests in both apps, with at least 80% coverage
+
+## Repository layout
+
+- `frontend/` is the Next.js app: the public website and the `/admin` dashboard.
+- `backend/` is the Express API: login, business rules and all database access.
+- `CLAUDE.md` and `.claude/` hold the working rules for coding with Claude (naming, lint, tests, git) and the `/pr-creation` skill.
 
 ## Repository rules
 
-- `main` is the live site. Work on feature branches and merge through pull requests.
+- `master` is the live site. Work on feature branches and merge through pull requests.
 - There is one environment only (production). Test with draft items and delete test data before launch.
-- TypeScript only. Run the type check and lint before every merge.
-- Never commit secrets. Keys live in `.env.local` (ignored by git) and in the hosting dashboard.
+- TypeScript only. Run lint (no warnings), the type check and the tests (coverage at least 80%) in each app before every merge.
+- Never commit secrets. Keys live in each app's `.env.local` (ignored by git) and in the hosting dashboard of each project.
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in the values. The names are:
+Each app has its own file. Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env.local`, then fill in the values. The names are:
 
-`APP_URL`, `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`,
+**Frontend:** `APP_URL`, `REVALIDATION_SECRET`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+
+**Backend:** `APP_URL`, `REVALIDATION_SECRET`, `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `SESSION_COOKIE_DOMAIN`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`,
 `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PUBLIC`, `R2_BUCKET_ORIGINALS`, `R2_PUBLIC_URL`,
-`EMAIL_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
+`EMAIL_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SECRET_KEY`
 
 ## Getting started
 
