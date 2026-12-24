@@ -3,7 +3,6 @@ import { getTodayInJakarta } from "@/lib/format-run-date";
 import {
   buildRunFormSchema,
   EMPTY_RUN_FORM_VALUES,
-  parseOptionList,
   toRunFormValues,
   toRunRequestBody,
   type RunFormValues,
@@ -26,13 +25,6 @@ function messageFor(
   const result = buildRunFormSchema({ allowPastDate }).safeParse({ ...validValues, ...changes });
   return result.success ? undefined : result.error.issues.find((i) => i.path[0] === field)?.message;
 }
-
-describe("parseOptionList", () => {
-  it("splits on commas, trims and drops empty pieces", () => {
-    expect(parseOptionList(" 5K, 8K ,,10K ,")).toEqual(["5K", "8K", "10K"]);
-    expect(parseOptionList("")).toEqual([]);
-  });
-});
 
 describe("run form schema", () => {
   it("accepts a minimal run", () => {
@@ -72,14 +64,13 @@ describe("run form schema", () => {
   });
 
   it("checks the lists of distances and pace groups", () => {
-    expect(messageFor("distanceOptions", { distanceOptions: "5K, 8K, 10K" })).toBeUndefined();
-    expect(messageFor("distanceOptions", { distanceOptions: "1,2,3,4,5,6,7,8,9,10,11" })).toMatch(
-      /at most 10 distances/,
-    );
-    expect(messageFor("paceGroups", { paceGroups: `Easy, ${"x".repeat(31)}` })).toMatch(
-      /at most 30 characters/,
-    );
-    expect(messageFor("paceGroups", { paceGroups: "Easy, easy" })).toMatch(/appear twice/);
+    expect(messageFor("distanceOptions", { distanceOptions: ["5K", "8K", "10K"] })).toBeUndefined();
+    expect(
+      messageFor("distanceOptions", {
+        distanceOptions: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+      }),
+    ).toMatch(/at most 10 distances/);
+    expect(messageFor("paceGroups", { paceGroups: ["Easy", "x".repeat(31)] })).toBeDefined();
   });
 
   it("checks the capacity", () => {
@@ -101,8 +92,8 @@ describe("converting between the form and the backend", () => {
       toRunRequestBody({
         ...validValues,
         title: "  Sunday Long Run ",
-        distanceOptions: "5K, 10K",
-        paceGroups: "",
+        distanceOptions: ["5K", "10K"],
+        paceGroups: [],
         capacity: "30",
         meetingPointUrl: " https://maps.example.test/x ",
         description: "  ",
@@ -140,8 +131,8 @@ describe("converting between the form and the backend", () => {
       title: "Sunday Long Run",
       runDate: "2026-12-27",
       kumpulTime: "06:00",
-      distanceOptions: "5K, 10K",
-      paceGroups: "Easy, Moderate",
+      distanceOptions: ["5K", "10K"],
+      paceGroups: ["Easy", "Moderate"],
       capacity: "",
       description: "",
       meetingPointUrl: "",

@@ -51,9 +51,7 @@ describe("RunListItem", () => {
     renderItem();
 
     expect(screen.getByRole("button", { name: "Archive Sunday Long Run" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Publish|Unpublish|Duplicate/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Publish|Unpublish/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Edit|Registrations/ })).not.toBeInTheDocument();
   });
 

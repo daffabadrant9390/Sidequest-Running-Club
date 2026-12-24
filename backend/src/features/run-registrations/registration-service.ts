@@ -19,6 +19,7 @@ export interface RegistrationResponse {
   id: string;
   runId: string;
   fullName: string;
+  email: string | null;
   whatsappNumber: string;
   instagramHandle: string | null;
   distance: string | null;
@@ -70,6 +71,7 @@ function toRegistrationResponse(registrationRow: RegistrationRow): RegistrationR
     id: registrationRow.id,
     runId: registrationRow.runId,
     fullName: registrationRow.fullName,
+    email: registrationRow.email,
     whatsappNumber: registrationRow.whatsappNumber,
     instagramHandle: registrationRow.instagramHandle,
     distance: registrationRow.distance,
@@ -132,6 +134,7 @@ export function createRegistrationService(dependencies: {
       const { registration, wasAlreadyRegistered } = await registrationRepository.registerRunner({
         runId,
         whatsappNumber: input.whatsappNumber,
+        email: input.email,
         decide: ({ run, registeredCount, existingRegistration }): RegistrationDecision => {
           if (!run || run.status !== 'published') {
             throw new ResourceNotFoundError('RUN_NOT_FOUND', 'This run does not exist.');
@@ -157,6 +160,7 @@ export function createRegistrationService(dependencies: {
 
           const details: NewRegistrationDetails = {
             fullName: input.fullName,
+            email: input.email,
             whatsappNumber: input.whatsappNumber,
             instagramHandle: input.instagramHandle ?? null,
             distance: resolveChoice({

@@ -23,6 +23,8 @@ import { createGalleryRepository } from './features/gallery/gallery-repository.j
 import { createGalleryService } from './features/gallery/gallery-service.js';
 import { createHeroSlideRepository } from './features/hero-slides/hero-slide-repository.js';
 import { createHeroSlideService } from './features/hero-slides/hero-slide-service.js';
+import { createRunOptionRepository } from './features/run-options/run-option-repository.js';
+import { createRunOptionService } from './features/run-options/run-option-service.js';
 import { createLegalPageRepository } from './features/legal-pages/legal-page-repository.js';
 import { createLegalPageService } from './features/legal-pages/legal-page-service.js';
 import { createOverviewService } from './features/overview/overview-service.js';
@@ -95,6 +97,9 @@ const application: Express = createApplication({
   heroSlideService,
   galleryService,
   contactMessageService,
+  runOptionService: createRunOptionService({
+    runOptionRepository: createRunOptionRepository(database),
+  }),
   legalPageService: createLegalPageService({
     legalPageRepository: createLegalPageRepository(database),
   }),

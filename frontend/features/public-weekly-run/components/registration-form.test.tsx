@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 
 import { buildRun } from "@/features/weekly-runs/test-support/build-run";
+import { chooseListOption } from "@/components/ui/test-support/choose-form-options";
 import { ApiError } from "@/lib/api/api-error";
 
 import { submitRegistration } from "../api/public-weekly-run-api";
@@ -38,7 +39,8 @@ function renderForm(run = buildRun()) {
 
 async function fillValidAnswers() {
   await userEvent.type(screen.getByLabelText("Full name"), "Budi Santoso");
-  await userEvent.type(screen.getByLabelText("WhatsApp"), "0812 3456 7890");
+  await userEvent.type(screen.getByLabelText("Email"), "Budi@Example.test");
+  await userEvent.type(screen.getByLabelText("WhatsApp number"), "812 3456 7890");
   await userEvent.click(screen.getByRole("radio", { name: "5K" }));
   await userEvent.click(screen.getByRole("radio", { name: "Easy" }));
   await userEvent.click(screen.getByRole("radio", { name: "Yes, first time" }));
@@ -56,6 +58,7 @@ describe("RegistrationForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Count me in" }));
 
     expect(await screen.findByText("Enter your name.")).toBeInTheDocument();
+    expect(screen.getByText("Enter your email.")).toBeInTheDocument();
     expect(screen.getByText("Enter your WhatsApp number.")).toBeInTheDocument();
     expect(screen.getByText("Choose a distance.")).toBeInTheDocument();
     expect(screen.getByText("Choose a pace group.")).toBeInTheDocument();
@@ -63,30 +66,55 @@ describe("RegistrationForm", () => {
     expect(submitMock).not.toHaveBeenCalled();
   });
 
-  it("refuses a number that is not an Indonesian mobile number", async () => {
+  it("refuses a number that is not valid for the chosen country, and an email without an @", async () => {
     renderForm();
     await fillValidAnswers();
-    await userEvent.clear(screen.getByLabelText("WhatsApp"));
-    await userEvent.type(screen.getByLabelText("WhatsApp"), "12345");
+    await userEvent.clear(screen.getByLabelText("Email"));
+    await userEvent.type(screen.getByLabelText("Email"), "budi");
+    await userEvent.clear(screen.getByLabelText("WhatsApp number"));
+    await userEvent.type(screen.getByLabelText("WhatsApp number"), "123");
 
     await userEvent.click(screen.getByRole("button", { name: "Count me in" }));
 
-    expect(await screen.findByText(/Use an Indonesian mobile number/)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter a valid WhatsApp number/)).toBeInTheDocument();
+    expect(screen.getByText(/Enter a valid email/)).toBeInTheDocument();
     expect(submitMock).not.toHaveBeenCalled();
+  });
+
+  it("asks for the username without an @ sign and accepts a number from another country", async () => {
+    renderForm();
+
+    expect(screen.getByLabelText("Instagram username (optional)")).toHaveAttribute(
+      "placeholder",
+      "sidequestrunners",
+    );
+    await fillValidAnswers();
+    await userEvent.clear(screen.getByLabelText("WhatsApp number"));
+    await chooseListOption(screen.getByLabelText("WhatsApp number: country"), /^Singapore/);
+    await userEvent.type(screen.getByLabelText("WhatsApp number"), "9123 4567");
+    await userEvent.click(screen.getByRole("button", { name: "Count me in" }));
+
+    await waitFor(() =>
+      expect(submitMock).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ whatsappNumber: "+6591234567", email: "budi@example.test" }),
+      ),
+    );
   });
 
   it("sends the answers, thanks the runner and refreshes the run", async () => {
     const run = buildRun();
     const { onRegistered, invalidateQueries } = renderForm(run);
     await fillValidAnswers();
-    await userEvent.type(screen.getByLabelText("Instagram (optional)"), "@budi.runs");
+    await userEvent.type(screen.getByLabelText("Instagram username (optional)"), "budi.runs");
 
     await userEvent.click(screen.getByRole("button", { name: "Count me in" }));
 
     await waitFor(() =>
       expect(submitMock).toHaveBeenCalledWith(run.id, {
         fullName: "Budi Santoso",
-        whatsappNumber: "0812 3456 7890",
+        email: "budi@example.test",
+        whatsappNumber: "+6281234567890",
         instagramHandle: "budi.runs",
         distance: "5K",
         paceGroup: "Easy",
@@ -102,6 +130,19 @@ describe("RegistrationForm", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: NEXT_PUBLISHED_RUN_QUERY_KEY });
   });
 
+  it("tells the runner they are already registered, without a second sign-up", async () => {
+    submitMock.mockResolvedValue({ ...RECEIPT, wasAlreadyRegistered: true });
+    renderForm();
+    await fillValidAnswers();
+
+    await userEvent.click(screen.getByRole("button", { name: "Count me in" }));
+
+    await waitFor(() =>
+      expect(toast.info).toHaveBeenCalledWith(expect.stringContaining("already registered")),
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
   it("says so when the number was already registered", async () => {
     submitMock.mockResolvedValue({ ...RECEIPT, wasAlreadyRegistered: true });
     const { onRegistered } = renderForm();
@@ -115,7 +156,7 @@ describe("RegistrationForm", () => {
         wasAlreadyRegistered: true,
       }),
     );
-    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining("already registered"));
+    expect(toast.info).toHaveBeenCalledWith(expect.stringContaining("already registered"));
   });
 
   it("shows the server message and refreshes the run when registration has just closed", async () => {
@@ -162,9 +203,13 @@ describe("RegistrationForm", () => {
     expect(screen.queryByRole("radiogroup", { name: "Distance" })).not.toBeInTheDocument();
     expect(screen.queryByRole("radiogroup", { name: "Pace group" })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Full name"), "Sari");
-    await userEvent.type(screen.getByLabelText("WhatsApp"), "08123456789");
+    await userEvent.type(screen.getByLabelText("Email"), "sari@example.test");
+    await userEvent.type(screen.getByLabelText("WhatsApp number"), "812 3456 789");
     await userEvent.click(screen.getByRole("radio", { name: "I've run with you" }));
-    await userEvent.type(screen.getByLabelText("Anything we should know?"), "Bringing a friend");
+    await userEvent.type(
+      screen.getByLabelText("Anything we should know? (optional)"),
+      "Bringing a friend",
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Count me in" }));
 

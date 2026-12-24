@@ -92,6 +92,7 @@ describe('runs and registrations API', () => {
 
   const registrationBody = (whatsappNumber: string, overrides: Record<string, unknown> = {}) => ({
     fullName: 'Dina',
+    email: `runner-${whatsappNumber.replace(/\D/g, '')}@example.test`,
     whatsappNumber,
     isFirstTime: false,
     distance: '5K',
@@ -334,6 +335,47 @@ describe('runs and registrations API', () => {
       expect(second.status).toBe(200);
       expect(second.body.wasAlreadyRegistered).toBe(true);
       expect(second.body.registration.id).toBe(first.body.registration.id);
+    });
+
+    it('recognizes the same email even with another number or upper case letters', async () => {
+      const { run } = await createPublishedRun();
+      const first = await submitRegistration(
+        run.id,
+        registrationBody('08123456789', { email: 'Dina@Example.test' }),
+      );
+      const second = await submitRegistration(
+        run.id,
+        registrationBody('08123456780', { email: ' dina@example.TEST ' }),
+      );
+
+      expect(first.status).toBe(201);
+      expect(second.status).toBe(200);
+      expect(second.body.wasAlreadyRegistered).toBe(true);
+      expect(second.body.registration.id).toBe(first.body.registration.id);
+      const all = await adminRequest.get(`/api/runs/${run.id}/registrations`);
+      expect(all.body.totalCount).toBe(1);
+      expect(all.body.registrations[0].email).toBe('dina@example.test');
+    });
+
+    it('needs a valid email', async () => {
+      const { run } = await createPublishedRun();
+      const bodyWithoutEmail: Record<string, unknown> = registrationBody('08123456789');
+      delete bodyWithoutEmail['email'];
+      expect((await submitRegistration(run.id, bodyWithoutEmail)).status).toBe(422);
+      expect(
+        (await submitRegistration(run.id, registrationBody('08123456789', { email: 'nope' })))
+          .status,
+      ).toBe(422);
+    });
+
+    it('accepts a WhatsApp number from another country and refuses an invalid one', async () => {
+      const { run } = await createPublishedRun();
+      const abroad = await submitRegistration(run.id, registrationBody('+65 9123 4567'));
+      expect(abroad.status).toBe(201);
+      const all = await adminRequest.get(`/api/runs/${run.id}/registrations`);
+      expect(all.body.registrations[0].whatsappNumber).toBe('+6591234567');
+      const invalid = await submitRegistration(run.id, registrationBody('+65 12'));
+      expect(invalid.status).toBe(422);
     });
 
     it('closes when the run is full, but still recognizes a registered number', async () => {

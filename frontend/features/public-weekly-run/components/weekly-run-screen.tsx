@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ImageWithPlaceholder } from "@/components/ui/image-with-placeholder";
+import { Reveal } from "@/components/ui/reveal";
 import type { Run } from "@/features/weekly-runs/api/run-schemas";
 import { ApiError } from "@/lib/api/api-error";
 import { formatRunDate } from "@/lib/format-run-date";
@@ -56,11 +57,17 @@ function PublishedRun({ run }: { run: Run }) {
       >
         <div className="flex flex-col gap-5">
           <RunBanner run={run} />
-          <RunInfoCard run={run} />
-          <RunMapsPanel run={run} />
+          <Reveal>
+            <RunInfoCard run={run} />
+          </Reveal>
+          <Reveal delayMs={100}>
+            <RunMapsPanel run={run} />
+          </Reveal>
         </div>
         <div className="lg:sticky lg:top-6">
-          <RegistrationPanel run={run} />
+          <Reveal delayMs={150}>
+            <RegistrationPanel run={run} />
+          </Reveal>
         </div>
       </div>
     </>

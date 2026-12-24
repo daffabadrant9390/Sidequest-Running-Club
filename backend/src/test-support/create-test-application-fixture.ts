@@ -10,6 +10,8 @@ import {
   legalPages,
   mediaAssets,
   registrations,
+  runDistanceOptions,
+  runPaceOptions,
   runs,
   siteSettings,
   users,
@@ -36,6 +38,8 @@ import { createGalleryRepository } from '../features/gallery/gallery-repository.
 import { createGalleryService } from '../features/gallery/gallery-service.js';
 import { createHeroSlideRepository } from '../features/hero-slides/hero-slide-repository.js';
 import { createHeroSlideService } from '../features/hero-slides/hero-slide-service.js';
+import { createRunOptionRepository } from '../features/run-options/run-option-repository.js';
+import { createRunOptionService } from '../features/run-options/run-option-service.js';
 import { createLegalPageRepository } from '../features/legal-pages/legal-page-repository.js';
 import { createLegalPageService } from '../features/legal-pages/legal-page-service.js';
 import { createOverviewService } from '../features/overview/overview-service.js';
@@ -125,6 +129,9 @@ export async function createTestApplicationFixture() {
   const legalPageService = createLegalPageService({
     legalPageRepository: createLegalPageRepository(database),
   });
+  const runOptionService = createRunOptionService({
+    runOptionRepository: createRunOptionRepository(database),
+  });
   const siteSettingsService = createSiteSettingsService({
     siteSettingsRepository: createSiteSettingsRepository(database),
   });
@@ -152,6 +159,7 @@ export async function createTestApplicationFixture() {
     galleryService,
     contactMessageService,
     legalPageService,
+    runOptionService,
     overviewService,
     limitLoginAttempts: createLoginAttemptLimiter({
       maxAttempts: 1000,
@@ -189,6 +197,7 @@ export async function createTestApplicationFixture() {
     galleryService,
     contactMessageService,
     legalPageService,
+    runOptionService,
 
     async createUser(
       role: UserRole,
@@ -230,6 +239,8 @@ export async function createTestApplicationFixture() {
       await database.delete(heroSlides);
       await database.delete(galleryItems);
       await database.delete(registrations);
+      await database.delete(runDistanceOptions);
+      await database.delete(runPaceOptions);
       await database.delete(runs);
       await database.delete(mediaAssets);
       await database.delete(users);

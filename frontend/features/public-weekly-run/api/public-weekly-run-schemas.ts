@@ -12,7 +12,7 @@ export const registrationReceiptResponseSchema = z.object({
     distance: z.string().nullable(),
     paceGroup: z.string().nullable(),
   }),
-  /** True when this WhatsApp number was already registered for the run. */
+  /** True when this email or WhatsApp number was already registered for the run. */
   wasAlreadyRegistered: z.boolean(),
 });
 
@@ -21,6 +21,8 @@ export type RegistrationReceipt = z.infer<typeof registrationReceiptResponseSche
 /** What the form sends. Optional answers are null, never an empty string. */
 export interface RegistrationPayload {
   fullName: string;
+  email: string;
+  /** With its country code, such as +628123456789. */
   whatsappNumber: string;
   instagramHandle: string | null;
   distance: string | null;

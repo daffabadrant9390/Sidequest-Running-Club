@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 
 import { buildHeroSlide } from "@/features/hero-slides/test-support/build-hero-slide";
 
@@ -40,6 +40,28 @@ describe("HeroSlideVisual", () => {
     );
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows nothing for a slide that is not near the front yet", () => {
+    const { container } = render(
+      <HeroSlideVisual
+        slide={buildHeroSlide()}
+        isActive={false}
+        isFirstSlide={false}
+        canAnimate
+        shouldLoad={false}
+      />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shimmers behind the picture while it loads", () => {
+    const { container } = render(
+      <HeroSlideVisual slide={buildHeroSlide()} isActive isFirstSlide canAnimate />,
+    );
+
+    expect(container.querySelector(".skeleton")).toBeInTheDocument();
   });
 
   it("uses a picture with the description of the slide and the focus point", () => {
@@ -161,5 +183,32 @@ describe("HeroSlideVisual", () => {
       />,
     );
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("HeroSlideVisual with a missing smaller copy", () => {
+  it("falls back to the full size file when a smaller copy cannot be loaded", () => {
+    mockWideScreen(false);
+    const slide = buildHeroSlide({
+      mobileMedia: {
+        ...IMAGE,
+        widthInPixels: 2000,
+        smallerVersions: [
+          { widthInPixels: 640, url: "https://media.example.test/hero/a-640.webp" },
+        ],
+      },
+      desktopMedia: IMAGE,
+    });
+    const { container } = render(
+      <HeroSlideVisual slide={slide} isActive isFirstSlide canAnimate />,
+    );
+    const image = container.querySelector("img");
+    expect(image?.getAttribute("srcset") ?? "").toContain("a-640.webp");
+
+    fireEvent.error(image as HTMLImageElement);
+
+    const fallbackImage = container.querySelector("img");
+    expect(fallbackImage?.getAttribute("src")).toBe(IMAGE.publicUrl);
+    expect(fallbackImage?.getAttribute("srcset") ?? "").not.toContain("a-640.webp");
   });
 });

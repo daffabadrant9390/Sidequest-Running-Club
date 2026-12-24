@@ -17,6 +17,9 @@ import type { GalleryService } from './features/gallery/gallery-service.js';
 import { createHeroSlideController } from './features/hero-slides/hero-slide-controller.js';
 import { createHeroSlideRoutes } from './features/hero-slides/hero-slide-routes.js';
 import type { HeroSlideService } from './features/hero-slides/hero-slide-service.js';
+import { createRunOptionController } from './features/run-options/run-option-controller.js';
+import { createRunOptionRoutes } from './features/run-options/run-option-routes.js';
+import type { RunOptionService } from './features/run-options/run-option-service.js';
 import { createLegalPageController } from './features/legal-pages/legal-page-controller.js';
 import { createLegalPageRoutes } from './features/legal-pages/legal-page-routes.js';
 import type { LegalPageService } from './features/legal-pages/legal-page-service.js';
@@ -68,6 +71,7 @@ export interface ApplicationDependencies {
   galleryService: GalleryService;
   contactMessageService: ContactMessageService;
   legalPageService: LegalPageService;
+  runOptionService: RunOptionService;
   overviewService: OverviewService;
   /** Refreshes the public pages after a dashboard change. Left out in tests. */
   revalidatePublicContent?: PublicContentRevalidator;
@@ -94,6 +98,7 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
     galleryService,
     contactMessageService,
     legalPageService,
+    runOptionService,
     overviewService,
     revalidatePublicContent,
     limitLoginAttempts,
@@ -203,6 +208,14 @@ export function createApplication(dependencies: ApplicationDependencies): Expres
   application.use(
     '/api/gallery-items',
     createGalleryRoutes({ galleryController, requireAuthenticatedUser, requireAdminRole }),
+  );
+  application.use(
+    '/api/run-options',
+    createRunOptionRoutes({
+      runOptionController: createRunOptionController(runOptionService),
+      requireAuthenticatedUser,
+      requireAdminRole,
+    }),
   );
   application.use(
     '/api/legal-pages',

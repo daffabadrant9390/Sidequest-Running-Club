@@ -9,8 +9,6 @@ import { runAction } from "../api/weekly-runs-api";
 import { buildRun } from "../test-support/build-run";
 import { RunActionButtons } from "./run-action-buttons";
 
-const pushMock = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push: pushMock }) }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }));
 jest.mock("../api/weekly-runs-api");
 
@@ -64,14 +62,10 @@ describe("RunActionButtons", () => {
     expect(screen.queryByRole("button", { name: /^Publish/ })).not.toBeInTheDocument();
   });
 
-  it("copies a run and opens the copy", async () => {
-    runActionMock.mockResolvedValue(buildRun({ id: "new-copy-id" }));
+  it("has no button to copy a run", () => {
     renderButtons();
 
-    await userEvent.click(screen.getByRole("button", { name: "Duplicate Sunday Long Run" }));
-
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/admin/runs/new-copy-id"));
-    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining("The copy is a draft"));
+    expect(screen.queryByRole("button", { name: /Duplicate/ })).not.toBeInTheDocument();
   });
 
   it("archives only after the admin confirms", async () => {
@@ -101,7 +95,6 @@ describe("RunActionButtons", () => {
     expect(
       screen.queryByRole("button", { name: /Publish|Unpublish|Archive/ }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Duplicate Sunday Long Run" })).toBeInTheDocument();
   });
 
   it("shows the server message when an action is refused", async () => {

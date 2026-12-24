@@ -93,7 +93,8 @@ describe("RegistrationPanel", () => {
   it("thanks the runner after registering and lets another person register", async () => {
     renderPanel();
     await userEvent.type(screen.getByLabelText("Full name"), "Budi Santoso");
-    await userEvent.type(screen.getByLabelText("WhatsApp"), "08123456789");
+    await userEvent.type(screen.getByLabelText("Email"), "budi@example.test");
+    await userEvent.type(screen.getByLabelText("WhatsApp number"), "812 3456 789");
     await userEvent.click(screen.getByRole("radio", { name: "5K" }));
     await userEvent.click(screen.getByRole("radio", { name: "Easy" }));
     await userEvent.click(screen.getByRole("radio", { name: "Yes, first time" }));
@@ -109,7 +110,7 @@ describe("RegistrationPanel", () => {
     expect(screen.getByLabelText("Full name")).toHaveValue("");
   });
 
-  it("tells the runner when the number was already registered", async () => {
+  it("tells the runner when they were already registered", async () => {
     submitMock.mockResolvedValue({
       registration: {
         id: "3c2b1a90-7d4e-4f6a-8b1c-2d3e4f5a6b7c",
@@ -121,7 +122,8 @@ describe("RegistrationPanel", () => {
     });
     renderPanel();
     await userEvent.type(screen.getByLabelText("Full name"), "Budi Santoso");
-    await userEvent.type(screen.getByLabelText("WhatsApp"), "08123456789");
+    await userEvent.type(screen.getByLabelText("Email"), "budi@example.test");
+    await userEvent.type(screen.getByLabelText("WhatsApp number"), "812 3456 789");
     await userEvent.click(screen.getByRole("radio", { name: "5K" }));
     await userEvent.click(screen.getByRole("radio", { name: "Easy" }));
     await userEvent.click(screen.getByRole("radio", { name: "Yes, first time" }));

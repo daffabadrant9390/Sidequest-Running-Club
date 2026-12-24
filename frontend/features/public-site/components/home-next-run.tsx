@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
 import type { Run } from "@/features/weekly-runs/api/run-schemas";
 import { formatRunDate } from "@/lib/format-run-date";
 
@@ -22,7 +23,7 @@ export function HomeNextRun({ run }: { run: Run | null }) {
       aria-labelledby="home-next-run-heading"
       className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 pb-16 md:px-10 md:pb-24"
     >
-      <div className="flex flex-col gap-6 rounded-(--radius-card) border border-border bg-card p-5 sm:p-6 md:p-10">
+      <Reveal className="flex flex-col gap-6 rounded-(--radius-card) border border-border bg-card p-5 sm:p-6 md:p-10">
         <div>
           <p className="text-[13px] font-semibold tracking-[0.14em] text-accent uppercase">
             / Weekly run
@@ -46,14 +47,14 @@ export function HomeNextRun({ run }: { run: Run | null }) {
             announced.
           </p>
         )}
-        <div>
+        <Reveal variant="fade" delayMs={200}>
           <Button renderAsChild>
             <Link href={run ? "/weekly-run#join" : "/weekly-run"}>
               {run ? "Join this run" : "See the Weekly Run page"}
             </Link>
           </Button>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </section>
   );
 }

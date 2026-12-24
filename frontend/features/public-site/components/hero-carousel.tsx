@@ -41,11 +41,18 @@ function SlideButton({ slide }: { slide: HeroSlide }) {
  */
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  // A slide's picture is downloaded when it is the next one to show, so the first picture does not
+  // compete with the others. Once a slide has been near the front its picture stays.
+  const [nearFrontIndexes, setNearFrontIndexes] = useState<ReadonlySet<number>>(new Set([0]));
   const [isPausedByVisitor, setIsPausedByVisitor] = useState(false);
   const [isPointedAt, setIsPointedAt] = useState(false);
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const canAnimate = prefersReducedMotion !== true;
   const hasSeveralSlides = slides.length > 1;
+  const nextIndex = (activeIndex + 1) % slides.length;
+  if (!nearFrontIndexes.has(activeIndex) || !nearFrontIndexes.has(nextIndex)) {
+    setNearFrontIndexes(new Set([...nearFrontIndexes, activeIndex, nextIndex]));
+  }
   const isMoving = hasSeveralSlides && canAnimate && !isPausedByVisitor && !isPointedAt;
 
   useEffect(() => {
@@ -65,7 +72,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Moments from Sidequest"
-      className="relative isolate min-h-[78svh] overflow-hidden bg-black text-white md:min-h-[86svh]"
+      className="relative isolate h-[clamp(420px,64svh,640px)] overflow-hidden bg-black text-white md:h-[clamp(520px,70svh,760px)]"
       onMouseEnter={() => setIsPointedAt(true)}
       onMouseLeave={() => setIsPointedAt(false)}
       onFocus={() => setIsPointedAt(true)}
@@ -91,6 +98,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               isActive={isActive}
               isFirstSlide={index === 0}
               canAnimate={canAnimate}
+              shouldLoad={nearFrontIndexes.has(index)}
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/10" />
             <div className="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1240px] flex-col px-4 sm:px-5 pb-28 md:px-10 md:pb-32">

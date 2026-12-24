@@ -12,14 +12,6 @@ const uploadedImageSchema = z.object({ mediaAssetId: z.string(), publicUrl: z.st
 
 export type UploadedImage = z.infer<typeof uploadedImageSchema>;
 
-/** "5K, 8K,10K" becomes ["5K", "8K", "10K"]. Empty pieces are dropped. */
-export function parseOptionList(rawText: string): string[] {
-  return rawText
-    .split(",")
-    .map((option) => option.trim())
-    .filter((option) => option !== "");
-}
-
 function isWebAddress(text: string): boolean {
   try {
     const { protocol } = new URL(text);
@@ -40,23 +32,11 @@ const optionalWebAddressSchema = z
     message: "The address can have at most 500 characters.",
   });
 
+/** The options ticked on the run. Each one comes from the list of options the admin keeps. */
 function optionListSchema(whatTheyAre: string) {
   return z
-    .string()
-    .refine((rawText) => parseOptionList(rawText).length <= MAX_OPTIONS, {
-      message: `Add at most ${MAX_OPTIONS} ${whatTheyAre}.`,
-    })
-    .refine(
-      (rawText) => parseOptionList(rawText).every((option) => option.length <= MAX_OPTION_LENGTH),
-      { message: `Each option can have at most ${MAX_OPTION_LENGTH} characters.` },
-    )
-    .refine(
-      (rawText) => {
-        const options = parseOptionList(rawText).map((option) => option.toLowerCase());
-        return new Set(options).size === options.length;
-      },
-      { message: "Remove the options that appear twice." },
-    );
+    .array(z.string().trim().min(1).max(MAX_OPTION_LENGTH))
+    .max(MAX_OPTIONS, `Choose at most ${MAX_OPTIONS} ${whatTheyAre}.`);
 }
 
 function isRealDate(text: string): boolean {
@@ -116,8 +96,8 @@ export const EMPTY_RUN_FORM_VALUES: RunFormValues = {
   meetingPointName: "",
   meetingPointUrl: "",
   routeUrl: "",
-  distanceOptions: "",
-  paceGroups: "",
+  distanceOptions: [],
+  paceGroups: [],
   capacity: "",
   registrationOpen: true,
   description: "",
@@ -139,8 +119,8 @@ export function toRunFormValues(run: Run): RunFormValues {
     meetingPointName: run.meetingPointName,
     meetingPointUrl: run.meetingPointUrl ?? "",
     routeUrl: run.routeUrl ?? "",
-    distanceOptions: run.distanceOptions.join(", "),
-    paceGroups: run.paceGroups.join(", "),
+    distanceOptions: run.distanceOptions,
+    paceGroups: run.paceGroups,
     capacity: run.capacity === null ? "" : String(run.capacity),
     registrationOpen: run.registrationOpen,
     description: run.description ?? "",
@@ -157,8 +137,8 @@ export function toRunRequestBody(values: RunFormValues): RunRequestBody {
     kind: values.kind,
     runDate: values.runDate,
     kumpulTime: values.kumpulTime,
-    distanceOptions: parseOptionList(values.distanceOptions),
-    paceGroups: parseOptionList(values.paceGroups),
+    distanceOptions: values.distanceOptions,
+    paceGroups: values.paceGroups,
     capacity: values.capacity.trim() === "" ? null : Number(values.capacity),
     registrationOpen: values.registrationOpen,
     meetingPointName: values.meetingPointName.trim(),

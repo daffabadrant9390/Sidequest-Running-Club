@@ -39,7 +39,8 @@ describe("public weekly run api", () => {
     requestJsonMock.mockResolvedValue(receipt);
     const payload = {
       fullName: "Budi",
-      whatsappNumber: "08123456789",
+      email: "budi@example.test",
+      whatsappNumber: "+628123456789",
       instagramHandle: null,
       distance: "5K",
       paceGroup: "Easy",

@@ -1,4 +1,5 @@
 import type { ContactMessageService } from './features/contact-messages/contact-message-service.js';
+import type { RunOptionService } from './features/run-options/run-option-service.js';
 import type { LegalPageService } from './features/legal-pages/legal-page-service.js';
 import type { GalleryService } from './features/gallery/gallery-service.js';
 import type { HeroSlideService } from './features/hero-slides/hero-slide-service.js';
@@ -318,6 +319,7 @@ describe('API with stub services', () => {
     galleryService: {} as GalleryService,
     contactMessageService: {} as ContactMessageService,
     legalPageService: {} as LegalPageService,
+    runOptionService: {} as RunOptionService,
     overviewService: {} as OverviewService,
   };
 

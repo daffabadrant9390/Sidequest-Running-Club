@@ -6,6 +6,7 @@ function buildRegistration(overrides: Partial<RegistrationRow>): RegistrationRow
     id: '00000000-0000-4000-8000-000000000001',
     runId: '00000000-0000-4000-8000-000000000002',
     fullName: 'Dina',
+    email: 'dina@example.test',
     whatsappNumber: '+628123456789',
     instagramHandle: 'dina.runs',
     distance: '5K',
@@ -21,13 +22,13 @@ function buildRegistration(overrides: Partial<RegistrationRow>): RegistrationRow
 describe('buildRegistrationsCsv', () => {
   it('starts with a byte order mark and a header row', () => {
     const csvText = buildRegistrationsCsv([]);
-    expect(csvText.startsWith('\uFEFF"Name","WhatsApp"')).toBe(true);
+    expect(csvText.startsWith('\uFEFF"Name","Email","WhatsApp"')).toBe(true);
   });
 
   it('writes one row per runner with Jakarta time', () => {
     const csvText = buildRegistrationsCsv([buildRegistration({})]);
     expect(csvText).toContain(
-      '"Dina","+628123456789","dina.runs","5K","Easy","Yes","","2026-12-20 03:05"',
+      '"Dina","dina@example.test","+628123456789","dina.runs","5K","Easy","Yes","","2026-12-20 03:05"',
     );
   });
 

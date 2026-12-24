@@ -61,7 +61,7 @@ describe("RunDetailScreen", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Published")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Unpublish Sunday Long Run" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Duplicate Sunday Long Run" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Duplicate/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Archive Sunday Long Run" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Registrations (12)" })).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toHaveValue("Sunday Long Run");

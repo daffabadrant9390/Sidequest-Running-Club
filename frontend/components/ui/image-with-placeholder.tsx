@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { joinClassNames } from "@/lib/class-names";
+import { useImageLoaded } from "@/lib/use-image-loaded";
 import {
   createResponsiveImageLoader,
   type ResponsiveImageSource,
@@ -31,7 +32,8 @@ interface ImageWithPlaceholderProps {
 
 /**
  * A remote image. When it cannot be loaded (wrong address, no access, no network) a gray
- * rounded box with a running icon is shown instead of the browser's broken-image symbol.
+ * rounded box with a running icon is shown instead of the browser's broken-image symbol. While
+ * the picture is still loading, a shimmering placeholder fills its space.
  */
 export function ImageWithPlaceholder({
   src,
@@ -45,6 +47,7 @@ export function ImageWithPlaceholder({
   sizes,
   isPriority = false,
 }: ImageWithPlaceholderProps) {
+  const { isLoaded, imageRef, handleLoad } = useImageLoaded();
   const [failedSource, setFailedSource] = useState<string | null>(null);
   // A photo uploaded before smaller copies existed has none of them in storage. When a copy cannot
   // be loaded, the full size file is tried before giving up.
@@ -83,6 +86,8 @@ export function ImageWithPlaceholder({
         ? { loader: createResponsiveImageLoader(responsiveSource), ...(sizes ? { sizes } : {}) }
         : { unoptimized: true })}
       {...(isPriority ? { priority: true } : {})}
+      ref={imageRef}
+      onLoad={handleLoad}
       onError={() => {
         if (hasSmallerCopies) {
           setFullSizeFallbackSource(src);
@@ -90,7 +95,7 @@ export function ImageWithPlaceholder({
           setFailedSource(src);
         }
       }}
-      className={className}
+      className={joinClassNames(isLoaded ? undefined : "skeleton", className)}
     />
   );
 }

@@ -4,16 +4,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Settings2 } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { MultiChoiceChips } from "@/components/ui/multi-choice-chips";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { DateField } from "@/components/ui/date-field";
 import { SelectField } from "@/components/ui/select-field";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { TextField } from "@/components/ui/text-field";
 import { TimeField } from "@/components/ui/time-field";
+import { RunOptionsDialog } from "@/features/run-options/components/run-options-dialog";
+import { useDistanceOptions, usePaceOptions } from "@/features/run-options/hooks/use-run-options";
 import { ImageUploadField } from "@/features/media-uploads/components/image-upload-field";
 import { ApiError } from "@/lib/api/api-error";
 import { getTodayInJakarta } from "@/lib/format-run-date";
@@ -45,11 +49,26 @@ function FormSection({ title, children }: { title: string; children: React.React
   );
 }
 
+/**
+ * The options the admin keeps, plus anything the run already has that is no longer in that list,
+ * so an older run never loses a choice just because the option was removed.
+ */
+function buildChoices(keptOptions: string[], chosenOptions: string[]) {
+  const allLabels = [
+    ...keptOptions,
+    ...chosenOptions.filter((chosen) => !keptOptions.includes(chosen)),
+  ];
+  return allLabels.map((optionLabel) => ({ value: optionLabel, label: optionLabel }));
+}
+
 /** Creates a run or changes one. Every field is checked before anything is sent. */
 export function RunForm(props: RunFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [uploadsInProgress, setUploadsInProgress] = useState(0);
+  const [isManagingOptions, setIsManagingOptions] = useState(false);
+  const distancesQuery = useDistanceOptions();
+  const paceGroupsQuery = usePaceOptions();
   const runBeingEdited = props.mode === "edit" ? props.run : null;
   const allowPastDate = props.mode === "edit";
 
@@ -64,6 +83,8 @@ export function RunForm(props: RunFormProps) {
   });
 
   const chosenRunDate = useWatch({ control, name: "runDate" });
+  const chosenDistances = useWatch({ control, name: "distanceOptions" });
+  const chosenPaceGroups = useWatch({ control, name: "paceGroups" });
   const trackUpload = (isBusy: boolean) =>
     setUploadsInProgress((count) => count + (isBusy ? 1 : -1));
 
@@ -173,20 +194,56 @@ export function RunForm(props: RunFormProps) {
       </FormSection>
 
       <FormSection title="Registration">
-        <TextField
-          label="Distances (optional)"
-          placeholder="5K, 8K, 10K"
-          hint="Separate them with commas. Leave empty to skip the question on the form."
-          errorMessage={errors.distanceOptions?.message}
-          {...register("distanceOptions")}
+        <Controller
+          control={control}
+          name="distanceOptions"
+          render={({ field }) => (
+            <MultiChoiceChips
+              label="Distances (optional)"
+              options={buildChoices(
+                (distancesQuery.data ?? []).map((option) => option.label),
+                chosenDistances,
+              )}
+              value={field.value}
+              onValueChange={field.onChange}
+              hint="Tick the distances runners can choose from. Leave all empty to skip the question on the form."
+              emptyMessage={
+                distancesQuery.isPending
+                  ? "Loading distances…"
+                  : "No distances yet. Use “Manage distances and pace groups” to add some."
+              }
+              errorMessage={errors.distanceOptions?.message}
+            />
+          )}
         />
-        <TextField
-          label="Pace groups (optional)"
-          placeholder="Easy, Moderate, Fast"
-          hint="Separate them with commas. Leave empty to skip the question on the form."
-          errorMessage={errors.paceGroups?.message}
-          {...register("paceGroups")}
+        <Controller
+          control={control}
+          name="paceGroups"
+          render={({ field }) => (
+            <MultiChoiceChips
+              label="Pace groups (optional)"
+              options={buildChoices(
+                (paceGroupsQuery.data ?? []).map((option) => option.name),
+                chosenPaceGroups,
+              )}
+              value={field.value}
+              onValueChange={field.onChange}
+              hint="Tick the pace groups runners can choose from. Leave all empty to skip the question on the form."
+              emptyMessage={
+                paceGroupsQuery.isPending
+                  ? "Loading pace groups…"
+                  : "No pace groups yet. Use “Manage distances and pace groups” to add some."
+              }
+              errorMessage={errors.paceGroups?.message}
+            />
+          )}
         />
+        <div>
+          <Button variant="secondary" size="small" onClick={() => setIsManagingOptions(true)}>
+            <Settings2 aria-hidden="true" className="size-4" />
+            Manage distances and pace groups
+          </Button>
+        </div>
         <TextField
           label="Capacity (optional)"
           inputMode="numeric"
@@ -257,6 +314,8 @@ export function RunForm(props: RunFormProps) {
           )}
         />
       </FormSection>
+
+      {isManagingOptions ? <RunOptionsDialog onClose={() => setIsManagingOptions(false)} /> : null}
 
       <div className="flex justify-end">
         <Button type="submit" disabled={isSubmitting || uploadsInProgress > 0}>

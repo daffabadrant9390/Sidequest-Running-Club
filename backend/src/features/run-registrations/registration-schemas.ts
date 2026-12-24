@@ -13,7 +13,7 @@ const whatsappNumberSchema = z
     if (!normalizedNumber) {
       context.addIssue({
         code: 'custom',
-        message: 'must be an Indonesian mobile number, for example 08123456789 or +628123456789',
+        message: 'must be a valid number with its country code, for example +628123456789',
       });
       return z.NEVER;
     }
@@ -32,6 +32,12 @@ const instagramHandleSchema = z
 
 export const submitRegistrationRequestSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .pipe(z.email())
+    .transform((rawEmail) => rawEmail.toLowerCase()),
   whatsappNumber: whatsappNumberSchema,
   instagramHandle: instagramHandleSchema.nullish(),
   distance: z.string().trim().min(1).max(30).nullish(),

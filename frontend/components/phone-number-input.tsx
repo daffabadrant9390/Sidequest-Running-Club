@@ -14,6 +14,8 @@ interface PhoneNumberInputProps {
   defaultCountry?: "ID" | "SG" | "MY" | "US" | "AU" | "GB";
   errorMessage?: string | undefined;
   hint?: string | undefined;
+  /** An example of the number without its country code. */
+  placeholder?: string;
   disabled?: boolean;
 }
 
@@ -29,6 +31,7 @@ export function PhoneNumberInput({
   defaultCountry = "ID",
   errorMessage,
   hint,
+  placeholder,
   disabled = false,
 }: PhoneNumberInputProps) {
   const fieldId = useId();
@@ -56,6 +59,7 @@ export function PhoneNumberInput({
         value={value}
         onChange={(newValue) => onChange(newValue ?? undefined)}
         disabled={disabled}
+        {...(placeholder === undefined ? {} : { placeholder })}
         aria-invalid={errorMessage ? true : undefined}
         aria-describedby={describedBy || undefined}
         countrySelectProps={{ "aria-label": `${label}: country` }}
