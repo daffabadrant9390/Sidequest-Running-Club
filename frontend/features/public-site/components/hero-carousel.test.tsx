@@ -47,6 +47,16 @@ describe("HeroCarousel", () => {
     );
   });
 
+  it("downloads a picture only for the slide on screen and the next one", () => {
+    render(<HeroCarousel slides={SLIDES} />);
+
+    expect(document.querySelectorAll("picture")).toHaveLength(2);
+
+    act(() => jest.advanceTimersByTime(6_000));
+
+    expect(document.querySelectorAll("picture")).toHaveLength(3);
+  });
+
   it("opens links to other sites in a new tab", () => {
     render(<HeroCarousel slides={SLIDES} />);
 

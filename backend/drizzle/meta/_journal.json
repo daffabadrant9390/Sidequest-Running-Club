@@ -36,6 +36,13 @@
       "when": 1798048971841,
       "tag": "0004_legal_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798111922705,
+      "tag": "0005_run_options_and_registration_email",
+      "breakpoints": true
     }
   ]
 }

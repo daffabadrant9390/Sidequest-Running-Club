@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/seo/json-ld";
+import { Reveal } from "@/components/ui/reveal";
 import { joinClassNames } from "@/lib/class-names";
 import {
   buildBreadcrumbStructuredData,
@@ -98,40 +99,48 @@ export async function GalleryContent({ tag, page }: GalleryContentProps) {
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
           {gallery.items.map((item, index) => (
             <li key={item.id}>
-              <GalleryTile item={item} isPriority={page === 1 && index < 4} />
+              {page === 1 && index < 4 ? (
+                <GalleryTile item={item} isPriority />
+              ) : (
+                <Reveal variant="fade" delayMs={(index % 4) * 80}>
+                  <GalleryTile item={item} isPriority={false} />
+                </Reveal>
+              )}
             </li>
           ))}
         </ul>
       )}
 
       {totalPages > 1 ? (
-        <nav aria-label="Gallery pages" className="flex items-center justify-between gap-3">
-          {page > 1 ? (
-            <Link
-              href={buildGalleryPath({ tag, page: page - 1 })}
-              rel="prev"
-              className={`${chipStyles} border-border bg-card hover:bg-soft-surface`}
-            >
-              Previous
-            </Link>
-          ) : (
-            <span />
-          )}
-          <p className="text-sm text-muted-foreground">
-            Page {page} of {totalPages}
-          </p>
-          {page < totalPages ? (
-            <Link
-              href={buildGalleryPath({ tag, page: page + 1 })}
-              rel="next"
-              className={`${chipStyles} border-border bg-card hover:bg-soft-surface`}
-            >
-              Next
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
+        <Reveal variant="fade">
+          <nav aria-label="Gallery pages" className="flex items-center justify-between gap-3">
+            {page > 1 ? (
+              <Link
+                href={buildGalleryPath({ tag, page: page - 1 })}
+                rel="prev"
+                className={`${chipStyles} border-border bg-card hover:bg-soft-surface`}
+              >
+                Previous
+              </Link>
+            ) : (
+              <span />
+            )}
+            <p className="text-sm text-muted-foreground">
+              Page {page} of {totalPages}
+            </p>
+            {page < totalPages ? (
+              <Link
+                href={buildGalleryPath({ tag, page: page + 1 })}
+                rel="next"
+                className={`${chipStyles} border-border bg-card hover:bg-soft-surface`}
+              >
+                Next
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        </Reveal>
       ) : null}
     </>
   );

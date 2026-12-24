@@ -6,6 +6,7 @@ import { createRegistrationRepository } from './registration-repository.js';
 
 const details = {
   fullName: 'Dina',
+  email: 'dina@example.test',
   whatsappNumber: '+628123456789',
   instagramHandle: null,
   distance: null,
@@ -44,6 +45,7 @@ describe('registration repository', () => {
       repository.registerRunner({
         runId: randomUUID(),
         whatsappNumber: details.whatsappNumber,
+        email: details.email,
         decide,
       }),
     ).rejects.toThrow('no run');
@@ -61,6 +63,7 @@ describe('registration repository', () => {
       repository.registerRunner({
         runId,
         whatsappNumber: details.whatsappNumber,
+        email: details.email,
         decide: () => ({ action: 'keep-existing' }),
       }),
     ).rejects.toThrow('does not exist');
@@ -68,6 +71,7 @@ describe('registration repository', () => {
       repository.registerRunner({
         runId,
         whatsappNumber: details.whatsappNumber,
+        email: details.email,
         decide: () => ({ action: 'reactivate', details }),
       }),
     ).rejects.toThrow('does not exist');
@@ -85,9 +89,42 @@ describe('registration repository', () => {
     const { registration } = await repository.registerRunner({
       runId,
       whatsappNumber: details.whatsappNumber,
+      email: details.email,
       decide: () => ({ action: 'create', details }),
     });
     expect(await repository.findRegistration(randomUUID(), registration.id)).toBeNull();
     expect(await repository.findRegistration(runId, registration.id)).not.toBeNull();
+  });
+});
+
+describe('registration repository, finding an earlier registration', () => {
+  it('finds it by email when the number is new, and by number when the email is new', async () => {
+    const { repository, runId } = await setUp();
+    await repository.registerRunner({
+      runId,
+      whatsappNumber: details.whatsappNumber,
+      email: details.email,
+      decide: () => ({ action: 'create', details }),
+    });
+
+    const decide = jest.fn(() => ({ action: 'keep-existing' as const }));
+    await repository.registerRunner({
+      runId,
+      whatsappNumber: '+628111111111',
+      email: details.email,
+      decide,
+    });
+    await repository.registerRunner({
+      runId,
+      whatsappNumber: details.whatsappNumber,
+      email: 'other@example.test',
+      decide,
+    });
+    expect(decide).toHaveBeenCalledTimes(2);
+    for (const [context] of decide.mock.calls as unknown as [
+      { existingRegistration: { email: string } | null },
+    ][]) {
+      expect(context.existingRegistration?.email).toBe(details.email);
+    }
   });
 });

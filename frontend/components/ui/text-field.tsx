@@ -7,6 +7,8 @@ interface TextFieldProps extends Omit<ComponentProps<"input">, "id"> {
   label: string;
   errorMessage?: string | undefined;
   hint?: string | undefined;
+  /** Text shown inside the field before what is typed, such as @ for an Instagram username. */
+  leadingText?: string | undefined;
 }
 
 /**
@@ -17,6 +19,7 @@ export function TextField({
   label,
   errorMessage,
   hint,
+  leadingText,
   className,
   type,
   ...inputProps
@@ -37,6 +40,14 @@ export function TextField({
         {label}
       </label>
       <div className="relative">
+        {leadingText ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[15px] text-muted-foreground"
+          >
+            {leadingText}
+          </span>
+        ) : null}
         <input
           id={fieldId}
           type={inputType}
@@ -45,6 +56,7 @@ export function TextField({
           className={joinClassNames(
             "min-h-11 w-full rounded-(--radius-input) border border-border bg-card px-3.5 text-[15px] text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60",
             isPasswordField && "pr-12",
+            leadingText && "pl-8",
             errorMessage && "border-accent",
             className,
           )}

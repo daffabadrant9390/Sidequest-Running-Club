@@ -1,5 +1,8 @@
 import type { Run } from "@/features/weekly-runs/api/run-schemas";
+import { Button } from "@/components/ui/button";
 import { formatRunDate } from "@/lib/format-run-date";
+
+import { MeetingPointMap } from "./meeting-point-map";
 
 function InfoItem({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -11,9 +14,6 @@ function InfoItem({ label, children }: { label: string; children: React.ReactNod
     </div>
   );
 }
-
-const linkStyles =
-  "cursor-pointer text-[15px] font-semibold text-accent underline underline-offset-4";
 
 /** What, when and where: the facts people need before they decide to come. */
 export function RunInfoCard({ run }: { run: Run }) {
@@ -35,24 +35,16 @@ export function RunInfoCard({ run }: { run: Run }) {
       {run.description ? (
         <p className="whitespace-pre-line text-muted-foreground">{run.description}</p>
       ) : null}
-      {run.meetingPointUrl || run.routeUrl ? (
-        <div className="flex flex-wrap gap-x-5 gap-y-1">
-          {run.meetingPointUrl ? (
-            <a
-              href={run.meetingPointUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkStyles}
-            >
-              Open the titik kumpul in maps
-            </a>
-          ) : null}
-          {run.routeUrl ? (
-            <a href={run.routeUrl} target="_blank" rel="noopener noreferrer" className={linkStyles}>
-              See the route
-            </a>
-          ) : null}
-        </div>
+      <MeetingPointMap
+        meetingPointName={run.meetingPointName}
+        meetingPointUrl={run.meetingPointUrl}
+      />
+      {run.routeUrl ? (
+        <Button variant="secondary" renderAsChild className="min-h-12 w-full">
+          <a href={run.routeUrl} target="_blank" rel="noopener noreferrer">
+            See the route
+          </a>
+        </Button>
       ) : null}
     </div>
   );

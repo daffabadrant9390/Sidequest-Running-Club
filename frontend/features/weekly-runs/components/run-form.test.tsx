@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { uploadImage } from "@/features/media-uploads/api/media-upload-api";
 import { ApiError } from "@/lib/api/api-error";
 
+import { listDistanceOptions, listPaceOptions } from "@/features/run-options/api/run-option-api";
+
 import { createRun, updateRun } from "../api/weekly-runs-api";
 import { buildRun } from "../test-support/build-run";
 import { RunForm } from "./run-form";
@@ -18,11 +20,14 @@ const replaceMock = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: replaceMock }) }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }));
 jest.mock("../api/weekly-runs-api");
+jest.mock("@/features/run-options/api/run-option-api");
 jest.mock("@/features/media-uploads/api/media-upload-api");
 
 const createRunMock = jest.mocked(createRun);
 const updateRunMock = jest.mocked(updateRun);
 const uploadImageMock = jest.mocked(uploadImage);
+
+const OPTION_ID = "00000000-0000-4000-8000-000000000001";
 
 function renderForm(props: Parameters<typeof RunForm>[0]) {
   const queryClient = new QueryClient();
@@ -46,6 +51,13 @@ async function fillRequiredFields(): Promise<string> {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(listDistanceOptions).mockResolvedValue([
+    { id: OPTION_ID, amount: 5, unit: "k", label: "5K" },
+    { id: OPTION_ID.replace(/1$/, "2"), amount: 10, unit: "k", label: "10K" },
+  ]);
+  jest
+    .mocked(listPaceOptions)
+    .mockResolvedValue([{ id: OPTION_ID.replace(/1$/, "3"), name: "Easy" }]);
 });
 
 describe("RunForm when creating a run", () => {
@@ -70,13 +82,11 @@ describe("RunForm when creating a run", () => {
       screen.getByLabelText("Route link (optional)"),
       "ftp://files.example.test",
     );
-    await userEvent.type(screen.getByLabelText("Distances (optional)"), "5K, 5k");
     await userEvent.type(screen.getByLabelText("Capacity (optional)"), "0");
     await userEvent.click(screen.getByRole("button", { name: "Create run" }));
 
     expect(await screen.findByText(/whole number from 1 to 5000/)).toBeInTheDocument();
     expect(screen.getAllByText("Enter a web address that starts with https://.")).toHaveLength(2);
-    expect(screen.getByText("Remove the options that appear twice.")).toBeInTheDocument();
     expect(createRunMock).not.toHaveBeenCalled();
   });
 
@@ -85,7 +95,9 @@ describe("RunForm when creating a run", () => {
     const { invalidateQueries } = renderForm({ mode: "create" });
 
     const chosenRunDate = await fillRequiredFields();
-    await userEvent.type(screen.getByLabelText("Distances (optional)"), "5K, 10K");
+    await userEvent.click(await screen.findByRole("button", { name: "5K" }));
+    await userEvent.click(screen.getByRole("button", { name: "10K" }));
+    await userEvent.click(screen.getByRole("button", { name: "Easy" }));
     await userEvent.type(screen.getByLabelText("Capacity (optional)"), "30");
     await userEvent.click(screen.getByLabelText("Registration is open"));
     await userEvent.click(screen.getByRole("button", { name: "Create run" }));
@@ -98,6 +110,7 @@ describe("RunForm when creating a run", () => {
         kumpulTime: "06:00",
         meetingPointName: "GBK Gate 5",
         distanceOptions: ["5K", "10K"],
+        paceGroups: ["Easy"],
         capacity: 30,
         registrationOpen: false,
         bannerMediaId: null,
@@ -180,16 +193,45 @@ describe("RunForm when creating a run", () => {
 });
 
 describe("RunForm when editing a run", () => {
-  it("starts with the details of the run", () => {
+  it("starts with the details of the run", async () => {
     renderForm({ mode: "edit", run: buildRun() });
 
     expect(screen.getByLabelText("Title")).toHaveValue("Sunday Long Run");
     expect(screen.getByLabelText("Date")).toHaveTextContent("Sun, 27 Dec 2026");
     expect(screen.getByLabelText("Gathering time")).toHaveTextContent("06:00");
-    expect(screen.getByLabelText("Distances (optional)")).toHaveValue("5K, 10K");
+    expect(await screen.findByRole("button", { name: "5K" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "10K" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText("Capacity (optional)")).toHaveValue("30");
     expect(screen.getByLabelText("Registration is open")).toBeChecked();
     expect(screen.getByAltText("Preview of Banner")).toBeInTheDocument();
+  });
+
+  it("keeps a choice of the run that is no longer in the list of options", async () => {
+    renderForm({ mode: "edit", run: buildRun({ distanceOptions: ["7K"], paceGroups: [] }) });
+
+    expect(await screen.findByRole("button", { name: "7K" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(await screen.findByRole("button", { name: "5K" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("opens the place where distances and pace groups are managed", async () => {
+    renderForm({ mode: "edit", run: buildRun() });
+
+    await userEvent.click(screen.getByRole("button", { name: "Manage distances and pace groups" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Distances and pace groups" }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("saves the changes, even for a run in the past", async () => {

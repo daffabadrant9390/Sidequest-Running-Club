@@ -40,16 +40,24 @@ describe("RegistrationListItem", () => {
 
     expect(screen.getByText("Budi Santoso")).toBeInTheDocument();
     expect(screen.getByText("+628123456789")).toBeInTheDocument();
+    expect(screen.getByText("budi@example.test")).toBeInTheDocument();
     expect(screen.getByText("10K · Easy pace · @budi.runs")).toBeInTheDocument();
     expect(screen.getByText("First time")).toBeInTheDocument();
     expect(screen.getByText(/Slow please/)).toBeInTheDocument();
     expect(screen.getByText(/^Registered 20 Dec/)).toBeInTheDocument();
   });
 
+  it("leaves out the email of an older registration that has none", () => {
+    renderItem(buildRegistration({ email: null }));
+
+    expect(screen.queryByText("budi@example.test")).not.toBeInTheDocument();
+    expect(screen.getByText("+628123456789")).toBeInTheDocument();
+  });
+
   it("leaves out the details line when there are none", () => {
     renderItem(buildRegistration({ distance: null, paceGroup: null, instagramHandle: null }));
 
-    expect(screen.queryByText(/pace|@/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/pace|@budi\.runs/)).not.toBeInTheDocument();
   });
 
   it("opens WhatsApp with a reminder in a new tab", () => {

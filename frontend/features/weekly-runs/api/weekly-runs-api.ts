@@ -81,7 +81,7 @@ export async function updateRun(runId: string, body: RunRequestBody): Promise<Ru
   return run;
 }
 
-type RunAction = "publish" | "unpublish" | "archive" | "duplicate";
+type RunAction = "publish" | "unpublish" | "archive";
 
 export async function runAction(runId: string, action: RunAction): Promise<Run> {
   const { run } = await requestJson({

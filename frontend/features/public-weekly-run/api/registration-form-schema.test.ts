@@ -1,13 +1,10 @@
-import {
-  createRegistrationFormSchema,
-  isIndonesianMobileNumber,
-  toRegistrationPayload,
-} from "./registration-form-schema";
+import { createRegistrationFormSchema, toRegistrationPayload } from "./registration-form-schema";
 
 const schema = createRegistrationFormSchema({ asksForDistance: true, asksForPaceGroup: true });
 const validAnswers = {
   fullName: "Budi Santoso",
-  whatsappNumber: "08123456789",
+  email: "budi@example.test",
+  whatsappNumber: "+628123456789",
   instagramHandle: "",
   distance: "5K",
   paceGroup: "Easy",
@@ -19,18 +16,6 @@ function messagesFor(answers: Record<string, unknown>) {
   const result = schema.safeParse({ ...validAnswers, ...answers });
   return result.success ? [] : result.error.issues.map((issue) => issue.message);
 }
-
-describe("isIndonesianMobileNumber", () => {
-  it.each(["08123456789", "+628123456789", "628123456789", "0812-3456-7890", "(0812) 3456 789"])(
-    "accepts %s",
-    (number) => expect(isIndonesianMobileNumber(number)).toBe(true),
-  );
-
-  it.each(["", "12345", "0212345678", "+14155550123", "0812abc4567", "081234"])(
-    "refuses %s",
-    (number) => expect(isIndonesianMobileNumber(number)).toBe(false),
-  );
-});
 
 describe("registration form schema", () => {
   it("accepts a complete answer", () => {
@@ -45,15 +30,27 @@ describe("registration form schema", () => {
     );
   });
 
-  it("asks for an Indonesian WhatsApp number", () => {
-    expect(messagesFor({ whatsappNumber: "" })).toContain("Enter your WhatsApp number.");
-    expect(messagesFor({ whatsappNumber: "12345" })).toContain(
-      "Use an Indonesian mobile number, for example 08123456789 or +628123456789.",
+  it("asks for a valid email", () => {
+    expect(messagesFor({ email: "" })).toContain("Enter your email.");
+    expect(messagesFor({ email: "budi" })).toContain(
+      "Enter a valid email, for example name@example.com.",
+    );
+    expect(messagesFor({ email: "b".repeat(250) + "@example.test" })).toContain(
+      "Your email can have at most 254 characters.",
     );
   });
 
+  it("asks for a WhatsApp number that is valid for its country", () => {
+    expect(messagesFor({ whatsappNumber: "" })).toContain("Enter your WhatsApp number.");
+    expect(messagesFor({ whatsappNumber: "+62123" })).toContain(
+      "Enter a valid WhatsApp number for the country you chose.",
+    );
+    expect(messagesFor({ whatsappNumber: "+6591234567" })).toEqual([]);
+    expect(messagesFor({ whatsappNumber: "+14155552671" })).toEqual([]);
+  });
+
   it("lets Instagram stay empty but checks a handle that is typed", () => {
-    expect(messagesFor({ instagramHandle: "@sidequest.runners" })).toEqual([]);
+    expect(messagesFor({ instagramHandle: "sidequest.runners" })).toEqual([]);
     expect(messagesFor({ instagramHandle: "not a handle!" })).toHaveLength(1);
   });
 
@@ -85,13 +82,15 @@ describe("toRegistrationPayload", () => {
       toRegistrationPayload({
         ...validAnswers,
         fullName: "  Budi Santoso ",
+        email: " Budi@Example.Test ",
         instagramHandle: "@budi.runs",
         note: "",
         firstTime: "no",
       }),
     ).toEqual({
       fullName: "Budi Santoso",
-      whatsappNumber: "08123456789",
+      email: "budi@example.test",
+      whatsappNumber: "+628123456789",
       instagramHandle: "budi.runs",
       distance: "5K",
       paceGroup: "Easy",

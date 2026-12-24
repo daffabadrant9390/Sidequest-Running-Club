@@ -1,10 +1,11 @@
-import { and, asc, count, desc, eq, ilike } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, or } from 'drizzle-orm';
 
 import type { DatabaseConnection } from '../../database/create-database-connection.js';
 import { registrations, runs, type RegistrationRow, type RunRow } from '../../database/schema.js';
 
 export interface NewRegistrationDetails {
   fullName: string;
+  email: string;
   whatsappNumber: string;
   instagramHandle: string | null;
   distance: string | null;
@@ -22,12 +23,13 @@ export type RegistrationDecision =
 export interface RegistrationRepository {
   /**
    * Locks the run row, then lets `decide` look at the run, the current count and any earlier
-   * registration of the same number. Two people sending at the same moment are handled one after
+   * registration with the same email or the same number. Two people sending at the same moment are handled one after
    * the other, so the last spot can never be given twice. `decide` throws to reject.
    */
   registerRunner(input: {
     runId: string;
     whatsappNumber: string;
+    email: string;
     decide: (context: {
       run: RunRow | null;
       registeredCount: number;
@@ -56,7 +58,7 @@ function escapeLikePattern(searchText: string): string {
 
 export function createRegistrationRepository(database: DatabaseConnection): RegistrationRepository {
   return {
-    async registerRunner({ runId, whatsappNumber, decide }) {
+    async registerRunner({ runId, whatsappNumber, email, decide }) {
       return database.transaction(async (transaction) => {
         const [lockedRun] = await transaction
           .select()
@@ -64,17 +66,24 @@ export function createRegistrationRepository(database: DatabaseConnection): Regi
           .where(eq(runs.id, runId))
           .for('update');
 
-        const [existingRegistration] = lockedRun
+        // The same person can come back with the same email or the same number. Either counts.
+        const earlierRegistrations = lockedRun
           ? await transaction
               .select()
               .from(registrations)
               .where(
                 and(
                   eq(registrations.runId, runId),
-                  eq(registrations.whatsappNumber, whatsappNumber),
+                  or(
+                    eq(registrations.email, email),
+                    eq(registrations.whatsappNumber, whatsappNumber),
+                  ),
                 ),
               )
           : [];
+        const existingRegistration =
+          earlierRegistrations.find((earlier) => earlier.status === 'registered') ??
+          earlierRegistrations[0];
 
         const [registeredCountRow] = await transaction
           .select({ registeredCount: count() })

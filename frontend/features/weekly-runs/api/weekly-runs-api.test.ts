@@ -58,7 +58,7 @@ describe("weekly runs api", () => {
     );
   });
 
-  it.each(["publish", "unpublish", "archive", "duplicate"] as const)("%s a run", async (action) => {
+  it.each(["publish", "unpublish", "archive"] as const)("%s a run", async (action) => {
     requestJsonMock.mockResolvedValue({ run });
 
     await expect(runAction(run.id, action)).resolves.toEqual(run);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, EyeOff, Globe } from "lucide-react";
+import { EyeOff, Globe } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -9,11 +9,11 @@ import { useRunActions } from "../hooks/use-run-actions";
 import { RunArchiveButton } from "./run-archive-button";
 
 /**
- * All actions of one run, for its detail page: publish or hide, copy and archive.
+ * All actions of one run, for its detail page: publish or hide and archive.
  * Each action has its own colour and icon so the admin can tell them apart at a glance.
  */
 export function RunActionButtons({ run }: { run: Run }) {
-  const { busyRunId, publishRun, unpublishRun, duplicateRun } = useRunActions();
+  const { busyRunId, publishRun, unpublishRun } = useRunActions();
   const isBusy = busyRunId !== null;
   const needsBanner = run.status === "draft" && run.banner === null;
 
@@ -45,16 +45,6 @@ export function RunActionButtons({ run }: { run: Run }) {
             Unpublish
           </Button>
         ) : null}
-        <Button
-          variant="secondary"
-          size="small"
-          disabled={isBusy}
-          aria-label={`Duplicate ${run.title}`}
-          onClick={() => void duplicateRun(run)}
-        >
-          <Copy aria-hidden="true" className="size-4" />
-          Duplicate
-        </Button>
         <RunArchiveButton run={run} disabled={isBusy} />
       </div>
       {needsBanner ? (

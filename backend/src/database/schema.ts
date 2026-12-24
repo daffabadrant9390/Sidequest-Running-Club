@@ -5,6 +5,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   text,
@@ -13,6 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 export const userRoleEnum = pgEnum('user_role', ['admin', 'member']);
 
@@ -125,6 +127,8 @@ export const registrations = pgTable(
       .notNull()
       .references(() => runs.id, { onDelete: 'cascade' }),
     fullName: text('full_name').notNull(),
+    // In lower case. Empty only for registrations made before the email question existed.
+    email: text('email'),
     // International format, for example +628123456789.
     whatsappNumber: text('whatsapp_number').notNull(),
     instagramHandle: text('instagram_handle'),
@@ -141,9 +145,32 @@ export const registrations = pgTable(
       table.runId,
       table.whatsappNumber,
     ),
+    // One registration per email per run. Older registrations have no email, so they are skipped.
+    uniqueIndex('registrations_run_id_email_unique_index')
+      .on(table.runId, table.email)
+      .where(sql`${table.email} is not null`),
     index('registrations_run_id_created_at_index').on(table.runId, table.createdAt),
   ],
 );
+
+export const runDistanceUnitEnum = pgEnum('run_distance_unit', ['k', 'meter']);
+
+/** A distance the admin can offer on a run, such as 15K or 800 m. Runs keep the label as text. */
+export const runDistanceOptions = pgTable('run_distance_options', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  amount: numeric('amount', { precision: 7, scale: 2 }).notNull(),
+  unit: runDistanceUnitEnum('unit').notNull(),
+  // Built from the amount and the unit, for example "15K" or "800m". Unique.
+  label: text('label').notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A pace group the admin can offer on a run, such as Easy or Fast. Runs keep the name as text. */
+export const runPaceOptions = pgTable('run_pace_options', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const contactMessageStatusEnum = pgEnum('contact_message_status', [
   'new',
@@ -261,6 +288,8 @@ export const legalPageSections = pgTable(
 export type UserRow = typeof users.$inferSelect;
 export type MediaAssetRow = typeof mediaAssets.$inferSelect;
 export type RunRow = typeof runs.$inferSelect;
+export type RunDistanceOptionRow = typeof runDistanceOptions.$inferSelect;
+export type RunPaceOptionRow = typeof runPaceOptions.$inferSelect;
 export type RegistrationRow = typeof registrations.$inferSelect;
 export type ContactMessageRow = typeof contactMessages.$inferSelect;
 export type HeroSlideRow = typeof heroSlides.$inferSelect;

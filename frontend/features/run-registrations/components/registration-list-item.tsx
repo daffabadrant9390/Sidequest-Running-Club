@@ -85,6 +85,9 @@ export function RegistrationListItem({ registration, run }: RegistrationListItem
           {registration.isFirstTime ? <Badge tone="success">First time</Badge> : null}
           {isCancelled ? <Badge tone="warning">Cancelled</Badge> : null}
         </div>
+        {registration.email ? (
+          <p className="text-sm break-all text-muted-foreground">{registration.email}</p>
+        ) : null}
         <p className="text-sm text-muted-foreground">{registration.whatsappNumber}</p>
         {details.length > 0 ? (
           <p className="text-sm text-muted-foreground">{details.join(" · ")}</p>

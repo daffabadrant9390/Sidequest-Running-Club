@@ -14,10 +14,10 @@ describe("RunInfoCard", () => {
     expect(screen.getByText("Easy, Moderate")).toBeInTheDocument();
     expect(screen.getByText("Gelora Bung Karno, Gate 5")).toBeInTheDocument();
     expect(screen.getByText("Easy pace. Coffee afterwards.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open the titik kumpul in maps" })).toHaveAttribute(
-      "href",
-      "https://maps.example.test/gbk",
-    );
+    expect(
+      screen.getByRole("link", { name: /Open the titik kumpul in Google Maps/ }),
+    ).toHaveAttribute("href", "https://maps.example.test/gbk");
+    expect(screen.getByTitle("Map of Gelora Bung Karno, Gate 5")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "See the route" })).not.toBeInTheDocument();
   });
 
@@ -44,6 +44,11 @@ describe("RunInfoCard", () => {
 
     expect(screen.queryByText("Distance")).not.toBeInTheDocument();
     expect(screen.queryByText("Pace")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "See the route" })).not.toBeInTheDocument();
+    // The map is made from the name, and the button searches for it.
+    expect(screen.getByRole("link", { name: /Google Maps/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/maps/search/"),
+    );
   });
 });

@@ -1,10 +1,32 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { ImageWithPlaceholder } from "./image-with-placeholder";
 
 const imageProps = { width: 160, height: 90, className: "aspect-video w-40" };
 
 describe("ImageWithPlaceholder", () => {
+  it("shimmers until the image has loaded, then stops", async () => {
+    Object.defineProperty(HTMLImageElement.prototype, "complete", {
+      configurable: true,
+      get: () => false,
+    });
+    render(
+      <ImageWithPlaceholder
+        src="https://media.example.test/a.webp"
+        alt="A run"
+        width={100}
+        height={100}
+      />,
+    );
+
+    const image = screen.getByRole("img", { name: "A run" });
+    expect(image).toHaveClass("skeleton");
+
+    fireEvent.load(image);
+
+    await waitFor(() => expect(image).not.toHaveClass("skeleton"));
+  });
+
   it("shows the image while it loads fine", () => {
     render(
       <ImageWithPlaceholder src="https://media.example.test/a.webp" alt="Banner" {...imageProps} />,

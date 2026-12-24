@@ -19,7 +19,7 @@ export function RegistrationSuccess({
       </p>
       <p className="text-base sm:text-lg">
         {wasAlreadyRegistered
-          ? `We already have this WhatsApp number for this run, ${fullName}.`
+          ? `We already have your registration for this run, ${fullName}. You do not need to sign up again.`
           : `See you at the titik kumpul, ${fullName}.`}
       </p>
       <p className="mb-3 text-muted-foreground">

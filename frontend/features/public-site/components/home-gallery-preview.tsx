@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
 import type { GalleryItem } from "@/features/gallery/api/gallery-schemas";
 
 import { GalleryTile } from "./gallery-tile";
@@ -16,7 +17,7 @@ export function HomeGalleryPreview({ items }: { items: GalleryItem[] }) {
       aria-labelledby="home-gallery-heading"
       className="mx-auto w-full max-w-[1240px] px-4 sm:px-5 pb-16 md:px-10 md:pb-24"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <Reveal className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[13px] font-semibold tracking-[0.14em] text-accent uppercase">
             / Gallery
@@ -31,11 +32,13 @@ export function HomeGalleryPreview({ items }: { items: GalleryItem[] }) {
         <Button renderAsChild variant="secondary">
           <Link href="/gallery">See the full gallery</Link>
         </Button>
-      </div>
+      </Reveal>
       <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
-        {photos.map((item) => (
+        {photos.map((item, index) => (
           <li key={item.id}>
-            <GalleryTile item={item} showsCaption={false} />
+            <Reveal variant="fade" delayMs={(index % 3) * 120}>
+              <GalleryTile item={item} showsCaption={false} />
+            </Reveal>
           </li>
         ))}
       </ul>

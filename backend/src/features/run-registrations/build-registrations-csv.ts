@@ -3,6 +3,7 @@ import { formatDateTimeInJakarta } from '../weekly-runs/run-time.js';
 
 const CSV_COLUMN_TITLES = [
   'Name',
+  'Email',
   'WhatsApp',
   'Instagram',
   'Distance',
@@ -26,7 +27,8 @@ function escapeCsvCell(cellText: string, isTrustedPhoneNumber = false): string {
 export function buildRegistrationsCsv(registeredRunners: RegistrationRow[]): string {
   const dataRows = registeredRunners.map((registration) => [
     escapeCsvCell(registration.fullName),
-    // Already checked to be +62 and digits only, so the leading plus is safe.
+    escapeCsvCell(registration.email ?? ''),
+    // Already checked to be a plus sign and digits only, so the leading plus is safe.
     escapeCsvCell(registration.whatsappNumber, true),
     escapeCsvCell(registration.instagramHandle ?? ''),
     escapeCsvCell(registration.distance ?? ''),

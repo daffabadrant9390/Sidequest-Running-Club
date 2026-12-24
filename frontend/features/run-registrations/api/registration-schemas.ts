@@ -4,6 +4,8 @@ export const registrationSchema = z.object({
   id: z.uuid(),
   runId: z.uuid(),
   fullName: z.string(),
+  /** Empty for registrations made before the email question existed. */
+  email: z.string().nullable(),
   whatsappNumber: z.string(),
   instagramHandle: z.string().nullable(),
   distance: z.string().nullable(),

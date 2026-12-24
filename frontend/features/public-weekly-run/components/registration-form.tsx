@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
+import { PhoneNumberInput } from "@/components/phone-number-input";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { TextField } from "@/components/ui/text-field";
 import type { Run } from "@/features/weekly-runs/api/run-schemas";
@@ -56,6 +57,7 @@ export function RegistrationForm({ run, onRegistered }: RegistrationFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
+      email: "",
       whatsappNumber: "",
       instagramHandle: "",
       distance: "",
@@ -71,11 +73,11 @@ export function RegistrationForm({ run, onRegistered }: RegistrationFormProps) {
         toRegistrationPayload(values),
       );
       onRegistered({ fullName: registration.fullName, wasAlreadyRegistered });
-      toast.success(
-        wasAlreadyRegistered
-          ? "This WhatsApp number is already registered for this run."
-          : "You are in! See you at the titik kumpul.",
-      );
+      if (wasAlreadyRegistered) {
+        toast.info("You are already registered for this run. No need to sign up again.");
+      } else {
+        toast.success("You are in! See you at the titik kumpul.");
+      }
       void queryClient.invalidateQueries({ queryKey: NEXT_PUBLISHED_RUN_QUERY_KEY });
     } catch (error) {
       if (error instanceof ApiError && CLOSED_ERROR_CODES.includes(error.errorCode)) {
@@ -92,29 +94,47 @@ export function RegistrationForm({ run, onRegistered }: RegistrationFormProps) {
       <TextField
         label="Full name"
         autoComplete="name"
-        placeholder="Your name"
+        placeholder="Your full name, for example Budi Santoso"
         errorMessage={errors.fullName?.message}
         {...register("fullName")}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          label="WhatsApp"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="08xx xxxx xxxx"
-          errorMessage={errors.whatsappNumber?.message}
-          {...register("whatsappNumber")}
-        />
-        <TextField
-          label="Instagram (optional)"
-          autoCapitalize="none"
-          autoCorrect="off"
-          placeholder="@username"
-          errorMessage={errors.instagramHandle?.message}
-          {...register("instagramHandle")}
-        />
-      </div>
+      <TextField
+        label="Email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        placeholder="name@example.com"
+        hint="We use your email to make sure nobody signs up twice for the same run."
+        errorMessage={errors.email?.message}
+        {...register("email")}
+      />
+      <Controller
+        control={control}
+        name="whatsappNumber"
+        render={({ field }) => (
+          <PhoneNumberInput
+            label="WhatsApp number"
+            value={field.value || undefined}
+            onChange={(phoneNumber) => field.onChange(phoneNumber ?? "")}
+            placeholder="812 3456 7890"
+            hint="Pick your country code, then type your number without the leading 0. We message you here before the run."
+            errorMessage={errors.whatsappNumber?.message}
+          />
+        )}
+      />
+      <TextField
+        label="Instagram username (optional)"
+        autoCapitalize="none"
+        autoCorrect="off"
+        autoComplete="off"
+        leadingText="@"
+        placeholder="sidequestrunners"
+        hint="Just the username. We add the @ for you."
+        errorMessage={errors.instagramHandle?.message}
+        {...register("instagramHandle")}
+      />
       {asksForDistance ? (
         <Controller
           control={control}
@@ -159,8 +179,8 @@ export function RegistrationForm({ run, onRegistered }: RegistrationFormProps) {
         )}
       />
       <TextareaField
-        label="Anything we should know?"
-        placeholder="Injury, bringing a friend, and so on"
+        label="Anything we should know? (optional)"
+        placeholder="For example an injury, a friend joining you, or a question for the crew"
         maxLength={500}
         errorMessage={errors.note?.message}
         {...register("note")}

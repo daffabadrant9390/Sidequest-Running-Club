@@ -1,24 +1,35 @@
+import { normalizePhoneNumber } from '../user-management/normalize-phone-number.js';
+
 /**
- * Accepts 08123456789, +628123456789 or 628123456789 (spaces, dashes and brackets are fine) and
- * returns the international format +628123456789. Returns null when it is not an Indonesian
- * mobile number.
+ * Accepts a number from any country with its country code, such as +62 812-3456-789 or
+ * +1 415 555 0123. A number without a plus sign is read as Indonesian: 08123456789 or
+ * 628123456789 (spaces, dashes and brackets are fine). Returns the international format
+ * without spaces, such as +628123456789, or null when it is not a valid number.
  */
 export function normalizeWhatsappNumber(rawNumber: string): string | null {
-  const digitsAndPlus = rawNumber.replace(/[\s\-().]/g, '');
-  if (!/^\+?\d+$/.test(digitsAndPlus)) {
+  const normalizedNumber = normalizeAnyNumber(rawNumber);
+  // WhatsApp runs on mobile numbers. Indonesian ones start with 8 after the country code.
+  if (normalizedNumber?.startsWith('+62') && !/^\+628\d{8,11}$/.test(normalizedNumber)) {
     return null;
   }
+  return normalizedNumber;
+}
 
-  const digitsOnly = digitsAndPlus.replace(/^\+/, '');
-  let internationalDigits: string;
+function normalizeAnyNumber(rawNumber: string): string | null {
+  const trimmedNumber = rawNumber.trim();
+  if (trimmedNumber.startsWith('+')) {
+    return normalizePhoneNumber(trimmedNumber);
+  }
+
+  const digitsOnly = trimmedNumber.replace(/[\s\-().]/g, '');
+  if (!/^\d+$/.test(digitsOnly)) {
+    return null;
+  }
   if (digitsOnly.startsWith('0')) {
-    internationalDigits = `62${digitsOnly.slice(1)}`;
-  } else if (digitsOnly.startsWith('62')) {
-    internationalDigits = digitsOnly;
-  } else {
-    return null;
+    return normalizePhoneNumber(`+62${digitsOnly.slice(1)}`);
   }
-
-  // Indonesian mobile numbers start with 8 after the country code and have 9 to 12 more digits.
-  return /^628\d{8,11}$/.test(internationalDigits) ? `+${internationalDigits}` : null;
+  if (digitsOnly.startsWith('62')) {
+    return normalizePhoneNumber(`+${digitsOnly}`);
+  }
+  return null;
 }
