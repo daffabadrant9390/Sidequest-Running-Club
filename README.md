@@ -37,7 +37,7 @@ Planning is done, development has not started. The product requirements (PRD) an
 
 Each app has its own file. Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env.local`, then fill in the values. The names are:
 
-**Frontend:** `APP_URL`, `REVALIDATE_SECRET`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+**Frontend:** `APP_URL`, `REVALIDATE_SECRET`, `MEDIA_ORIGIN_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
 
 **Backend:** `APP_URL`, `REVALIDATE_SECRET`, `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `SESSION_COOKIE_DOMAIN`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`,
 `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PUBLIC`, `R2_BUCKET_ORIGINALS`, `R2_PUBLIC_URL`,

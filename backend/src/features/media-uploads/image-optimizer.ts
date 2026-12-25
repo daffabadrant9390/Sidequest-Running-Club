@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { RESPONSIVE_IMAGE_WIDTHS_IN_PIXELS } from './build-storage-keys.js';
 
 export const MAX_IMAGE_SIDE_IN_PIXELS = 2400;
-const WEBP_QUALITY = 82;
+const WEBP_QUALITY = 90;
 
 const RESPONSIVE_WIDTHS = RESPONSIVE_IMAGE_WIDTHS_IN_PIXELS;
 const MAX_INPUT_PIXELS = 100_000_000;

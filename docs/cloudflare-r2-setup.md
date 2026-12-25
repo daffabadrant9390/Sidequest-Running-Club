@@ -98,7 +98,13 @@ Di bucket originals dan bucket publik: **Settings**, **Object Lifecycle Rules**,
 | `R2_BUCKET_ORIGINALS` | `sidequest-running-club-originals-prd` |
 | `R2_PUBLIC_URL` | Alamat `r2.dev` dari langkah 1 (atau `https://media.<domain kamu>` kalau sudah punya domain) |
 
-Di frontend, `NEXT_PUBLIC_R2_PUBLIC_URL` berisi nilai yang sama dengan `R2_PUBLIC_URL`.
+Alamat `r2.dev` tidak bisa dibuka dari semua jaringan (DNS sebagian ISP gagal menjangkaunya). Selama belum ada domain sendiri, pengunjung memuat gambar dan video lewat alamat website sendiri:
+
+1. Backend, `R2_PUBLIC_URL`: alamat frontend ditambah `/media`, misalnya `https://sidequest-running-club.vercel.app/media`.
+2. Frontend, `MEDIA_ORIGIN_URL`: alamat `r2.dev` dari langkah 1 (tanpa garis miring di akhir). Frontend meneruskan `/media/*` ke alamat ini.
+3. Deploy ulang kedua project. Kalau nanti punya domain, cukup ganti `R2_PUBLIC_URL` ke `https://media.<domain kamu>` dan hapus `MEDIA_ORIGIN_URL`.
+
+Saat development lokal, `R2_PUBLIC_URL` boleh tetap alamat `r2.dev`.
 
 Kalau secret pernah terkirim ke tempat yang salah, hapus token di Cloudflare dan buat yang baru.
 
