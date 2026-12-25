@@ -43,6 +43,41 @@ describe("public site api", () => {
     );
   });
 
+  it("accepts what the public gallery endpoint answers, which has no dashboard counts", async () => {
+    fetchMock.mockResolvedValue({ items: [] });
+    await getPublicGallery({ tag: "", page: 1, pageSize: 12 });
+    const publicAnswer = {
+      items: [
+        {
+          id: "ef07a6f7-5b9d-4c3a-8a1e-2d4f6a8b0c1d",
+          media: {
+            id: "05b4238f-1c2d-4e3f-9a4b-5c6d7e8f9a0b",
+            mediaKind: "image",
+            publicUrl: "https://example.test/media/gallery/photo.webp",
+            widthInPixels: 1600,
+            smallerVersions: [
+              { widthInPixels: 480, url: "https://example.test/media/gallery/photo-480w.webp" },
+            ],
+          },
+          caption: null,
+          altText: null,
+          tag: "JRF Event",
+          sortOrder: -7,
+          published: true,
+          createdAt: "2026-12-25T07:31:38.295Z",
+        },
+      ],
+      page: 1,
+      pageSize: 12,
+      totalCount: 1,
+      tags: [{ tag: "JRF Event", itemCount: 1 }],
+    };
+
+    const responseSchema = fetchMock.mock.calls[0]?.[0].responseSchema;
+
+    expect(responseSchema?.safeParse(publicAnswer).success).toBe(true);
+  });
+
   it("reads a legal page, and gives null when it is not published or cannot be loaded", async () => {
     fetchMock.mockResolvedValueOnce({ legalPage: null });
     await expect(getPublicLegalPage("privacy-policy")).resolves.toBeNull();

@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import {
-  galleryListResponseSchema,
-  type GalleryList,
+  publicGalleryListResponseSchema,
+  type PublicGalleryList,
 } from "@/features/gallery/api/gallery-schemas";
 import {
   publicLegalPageResponseSchema,
@@ -61,7 +61,11 @@ async function readHeroSlides(): Promise<HeroSlide[]> {
   return slides;
 }
 
-async function readGallery(tag: string, page: number, pageSize: number): Promise<GalleryList> {
+async function readGallery(
+  tag: string,
+  page: number,
+  pageSize: number,
+): Promise<PublicGalleryList> {
   "use cache";
   cacheLife(PUBLIC_CONTENT_LIFETIME);
   cacheTag(PUBLIC_CONTENT_CACHE_TAG);
@@ -71,7 +75,7 @@ async function readGallery(tag: string, page: number, pageSize: number): Promise
   }
   return fetchPublicJson({
     path: `/api/public/gallery?${query.toString()}`,
-    responseSchema: galleryListResponseSchema,
+    responseSchema: publicGalleryListResponseSchema,
   });
 }
 
@@ -120,7 +124,7 @@ export function getPublicGallery(options: {
   tag: string;
   page: number;
   pageSize: number;
-}): Promise<GalleryList | null> {
+}): Promise<PublicGalleryList | null> {
   return orNull(() => readGallery(options.tag, options.page, options.pageSize));
 }
 
